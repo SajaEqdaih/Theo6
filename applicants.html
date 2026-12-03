@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المتقدمون | The O</title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="business">
+<div class="dashboard">
+<aside class="sidebar">
+<a class="brand" href="business-dashboard.html">
+<span class="mark the-o-sidebar-mark"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#F6EFE5" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#FF5A1F"/></svg></span>
+<span>
+<strong>
+       The O للأعمال
+      </strong>
+<small>
+       BUSINESS
+      </small>
+</span>
+</a>
+<nav class="sidenav">
+<a class="" href="business-dashboard.html">
+      لوحة التحكم
+     </a>
+<a class="" href="create-offer.html">
+      إنشاء عرض
+     </a>
+<a class="" href="business-my-offers.html">
+      تجاربي
+     </a>
+<a class="active" href="applicants.html">
+      الطلبات
+     </a>
+<a class="" href="business-analytics.html">
+      التحليلات
+     </a>
+<a class="" href="business-calendar.html">
+      التقويم
+     </a>
+<a class="" href="business-notifications.html">
+      الإشعارات
+     </a>
+<a class="" href="business-plans.html">
+      الباقات
+     </a>
+<a class="" href="business-onboarding.html">
+      دليل البدء
+     </a>
+<a class="" href="business-settings.html">
+      الإعدادات
+     </a>
+</nav>
+<div class="sidebottom">
+<div class="userchip">
+<strong>
+       حساب تجريبي
+      </strong>
+<br/>
+<small>
+       business
+      </small>
+</div>
+<a class="btn light full" href="index.html" data-logout="1">
+      تسجيل الخروج
+     </a>
+</div>
+</aside>
+<div class="main">
+<header class="dashtop">
+<div>
+<strong>
+       المتقدمون
+      </strong>
+<div class="muted" style="font-size:11px">
+       بيانات صانع المحتوى وTrust Score
+      </div>
+</div>
+<div class="row">
+<a class="btn light" href="search.html">
+       بحث
+      </a>
+<a class="btn light" href="business-notifications.html">
+       إشعارات
+      </a>
+</div>
+</header>
+<main class="content">
+<div class="panel">
+<div class="row wrap" style="margin-bottom:14px">
+<label class="muted" style="font-size:11px" for="applicantsOfferSelect">العرض:</label>
+<select class="compact-select" id="applicantsOfferSelect"></select>
+</div>
+<div class="tablewrap">
+<table class="table">
+<thead>
+<tr>
+<th>الاسم</th>
+<th>حساب اجتماعي</th>
+<th>المتابعون</th>
+<th>الرسالة</th>
+<th>الحالة</th>
+<th>الإجراءات</th>
+</tr>
+</thead>
+<tbody id="applicantsBody"></tbody>
+</table>
+</div>
+<div class="hidden" id="applicantsEmpty"></div>
+</div>
+</main>
+</div>
+</div>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script>
+(function(){
+  var body = document.getElementById("applicantsBody");
+  var empty = document.getElementById("applicantsEmpty");
+  var select = document.getElementById("applicantsOfferSelect");
+  var tableWrap = body.closest(".tablewrap");
+  var U = MadaDB.util, esc = U.escapeHtml;
+  var myBiz = MadaSession.currentBusinessUid();
+  var offersById = {};
+  function L(ar,en){ return U.lang()==="en"?en:ar; }
+  function rowHtml(a){
+    var st = U.statusInfo(a.status);
+    var actions;
+    if(a.status === "cancelled"){
+      actions = '<div class="theo-cancel-info"><b>ألغى صانع المحتوى الحجز</b><br><span data-i18n-skip>'+esc(a.cancelReason || "—")+'</span><br><small>تاريخ الإلغاء: <span data-i18n-skip>'+esc(U.formatDate(a.cancelledAt))+'</span></small></div>';
+    } else if(a.status === "pending" || a.status === "negotiating"){
+      actions = '<button type="button" class="btn green" data-act="accept" data-id="'+esc(a.applicationId)+'">قبول</button>'+
+                '<button type="button" class="btn light" data-act="negotiate" data-id="'+esc(a.applicationId)+'">تفاوض</button>'+
+                '<button type="button" class="btn red" data-act="reject" data-id="'+esc(a.applicationId)+'">رفض</button>';
+    } else if(a.status === "in_review"){
+      actions = '<button type="button" class="btn violet" data-act="review-proof" data-id="'+esc(a.applicationId)+'">مراجعة الإثبات</button>';
+    } else if(U.OCCUPYING.indexOf(a.status) > -1 && a.status !== "completed"){
+      actions = '<span class="muted" style="font-size:11px">بانتظار تسليم صانع المحتوى</span>';
+    } else {
+      actions = '<span class="muted" style="font-size:11px">—</span>';
+    }
+    var ref = a.bookingRef && U.OCCUPYING.indexOf(a.status) > -1
+      ? '<br><span class="theo-booking-ref"><code data-i18n-skip>'+esc(a.bookingRef)+'</code><button type="button" class="btn light theo-copy-btn" data-copy="'+esc(a.bookingRef)+'">نسخ</button></span>' : "";
+    var handles = [a.instagram && ("IG " + a.instagram), a.tiktok && ("TikTok " + a.tiktok)].filter(Boolean).join(" · ") || a.influencerHandle || "—";
+    var work = U.safeUrl(a.previousWork);
+    return '<tr>'+
+      '<td data-i18n-skip dir="auto">'+esc(a.influencerName)+'</td>'+
+      '<td dir="ltr" data-i18n-skip>'+esc(handles)+(work ? '<br><a href="'+esc(work)+'" target="_blank" rel="noopener noreferrer">'+L("أعمال سابقة","Previous work")+'</a>' : "")+'</td>'+
+      '<td data-i18n-skip>'+esc(U.formatFollowers(a.followers))+'</td>'+
+      '<td style="max-width:220px;white-space:normal" data-i18n-skip dir="auto">'+esc(a.proposalNote || "")+'</td>'+
+      '<td><span class="badge '+st.color+'" data-i18n-skip>'+esc(st.label)+'</span>'+ref+'</td>'+
+      '<td class="row wrap">'+actions+'</td>'+
+    '</tr>';
+  }
+  function showEmpty(offer){
+    tableWrap.classList.add("hidden");
+    empty.classList.remove("hidden");
+    var link = offer ? U.offerUrl(offer, "guest") : "";
+    empty.innerHTML = MadaUI.emptyState({
+      art: "applicants",
+      title: "بانتظار طلبات صناع المحتوى الأولى",
+      text: offer ? "عند وصول أول طلب تعاون سيظهر هنا مباشرة. شارك رابط التجربة لتصل لصنّاع محتوى أكثر." : "أنشئ تجربة أولًا لتبدأ باستقبال الطلبات.",
+      actionsHtml: offer ? '<button type="button" class="btn light" data-copy-link="'+esc(link)+'">نسخ رابط التجربة</button>' : '<a class="btn violet" href="create-offer.html">إنشاء تجربة</a>'
+    });
+  }
+  function loadApplicants(offerId){
+    MadaDB.getApplicants(offerId).then(function(list){
+      if(!list.length){ body.innerHTML=""; showEmpty(offersById[offerId]); return; }
+      tableWrap.classList.remove("hidden");
+      empty.classList.add("hidden");
+      body.innerHTML = list.map(rowHtml).join("");
+    });
+  }
+  function renderSelect(offers){
+    offersById = {};
+    offers.forEach(function(o){ offersById[o.offerId] = o; });
+    select.setAttribute("data-i18n-skip","");
+    select.innerHTML = offers.map(function(o){ return '<option value="'+esc(o.offerId)+'">'+esc(U.pick(o,"title"))+'</option>'; }).join("");
+    var wanted = new URLSearchParams(location.search).get("offer");
+    var match = offers.find(function(o){ return o.offerId === wanted || String(o.num) === wanted; });
+    if(match) select.value = match.offerId;
+    if(offers.length) loadApplicants(select.value); else { select.closest(".row").classList.add("hidden"); showEmpty(null); }
+  }
+  function loadOffers(){ MadaDB.getOffers({ businessUid: myBiz, sort: "num" }).then(renderSelect); }
+  select.addEventListener("change", function(){ loadApplicants(select.value); });
+  document.addEventListener("click", function(e){
+    var c = e.target.closest("[data-copy-link]");
+    if(c){ var url = new URL(c.getAttribute("data-copy-link"), location.href).href; MadaUI.copy(url, "تم نسخ رابط التجربة"); }
+    var r = e.target.closest("[data-copy]");
+    if(r){ MadaUI.copy(r.getAttribute("data-copy"), "تم نسخ رقم الحجز"); }
+  });
+  function fullError(err){ if(err && err.code === "FULL") MadaUI.toast("اكتملت المقاعد لهذه التجربة — زد عدد المقاعد أولًا", "error"); else MadaUI.toast("تعذّر تنفيذ الإجراء", "error"); }
+  body.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-act]");
+    if(!btn) return;
+    var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
+    if(act === "accept"){
+      MadaUI.confirm({ title: "قبول المتقدم", body: "سيتم إشعار صانع المحتوى بقبول طلبه وحجز مقعد له وإنشاء رقم حجز تجريبي.", confirmLabel: "قبول" }).then(function(ok){
+        if(!ok) return;
+        MadaDB.updateApplicationStatus(id, "accepted").then(function(){ MadaUI.toast("تم قبول المتقدم", "success"); loadApplicants(select.value); }, fullError);
+      });
+    } else if(act === "reject"){
+      MadaUI.confirm({ title: "رفض المتقدم", body: "لن يتم إعلام المتقدم بسبب الرفض. هل تريد المتابعة؟", danger: true, confirmLabel: "رفض" }).then(function(ok){
+        if(!ok) return;
+        MadaDB.updateApplicationStatus(id, "rejected").then(function(){ MadaUI.toast("تم رفض المتقدم", "info"); loadApplicants(select.value); });
+      });
+    } else if(act === "negotiate"){
+      var dialog = MadaUI.openDialog({ title: "بدء تفاوض", render: function(box){
+        box.innerHTML = '<div class="field"><label for="negoMsg">رسالة التفاوض لصانع المحتوى</label><textarea id="negoMsg" rows="3" maxlength="400" placeholder="مثال: هل يمكن تعديل عدد الستوري إلى..."></textarea></div><button type="button" class="btn violet full" id="sendNego" style="margin-top:10px">إرسال</button>';
+        box.querySelector("#sendNego").addEventListener("click", function(){
+          var m = box.querySelector("#negoMsg").value.trim();
+          if(!m){ MadaUI.toast("اكتب رسالة التفاوض أولًا", "warning"); return; }
+          MadaDB.updateApplicationStatus(id, "negotiating", { negotiationNote: m }).then(function(){ MadaUI.toast("تم إرسال طلب التفاوض", "success"); dialog.close(); loadApplicants(select.value); });
+        });
+      }});
+    } else if(act === "review-proof"){
+      MadaDB.getApplicants(select.value).then(function(list){
+        var app = list.find(function(a){ return a.applicationId === id; });
+        if(!app) return;
+        var url = U.safeUrl(app.proofUrl);
+        var dialog = MadaUI.openDialog({ title: "مراجعة إثبات التسليم", render: function(box){
+          box.innerHTML = '<p class="muted" style="font-size:12px">رابط الإثبات:</p><p dir="ltr">'+(url ? '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>' : "—")+'</p>'+
+            (app.proofNote ? '<p class="muted" style="font-size:12px" data-i18n-skip>'+esc(app.proofNote)+'</p>' : "")+
+            '<div class="row" style="margin-top:14px;gap:8px"><button type="button" class="btn green full" id="approveProof">اعتماد التسليم</button><button type="button" class="btn light full" id="requestChanges">طلب تعديل</button></div>';
+          box.querySelector("#approveProof").addEventListener("click", function(){
+            MadaDB.updateApplicationStatus(id, "completed").then(function(){ MadaUI.toast("تم اعتماد التسليم", "success"); dialog.close(); loadApplicants(select.value); });
+          });
+          box.querySelector("#requestChanges").addEventListener("click", function(){
+            MadaDB.updateApplicationStatus(id, "accepted").then(function(){ MadaUI.toast("تم إرجاع الطلب لصانع المحتوى لتعديل التسليم", "warning"); dialog.close(); loadApplicants(select.value); });
+          });
+        }});
+      });
+    }
+  });
+  document.addEventListener("mada-language-change", function(){ if(select.value) loadApplicants(select.value); });
+  loadOffers();
+})();
+</script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

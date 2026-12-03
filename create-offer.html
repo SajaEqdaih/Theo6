@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إنشاء عرض | The O</title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="business">
+<div class="dashboard">
+<aside class="sidebar">
+<a class="brand" href="business-dashboard.html">
+<span class="mark the-o-sidebar-mark"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#F6EFE5" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#FF5A1F"/></svg></span>
+<span>
+<strong>
+       The O للأعمال
+      </strong>
+<small>
+       BUSINESS
+      </small>
+</span>
+</a>
+<nav class="sidenav">
+<a class="" href="business-dashboard.html">
+      لوحة التحكم
+     </a>
+<a class="active" href="create-offer.html">
+      إنشاء عرض
+     </a>
+<a class="" href="business-my-offers.html">
+      تجاربي
+     </a>
+<a class="" href="applicants.html">
+      الطلبات
+     </a>
+<a class="" href="business-analytics.html">
+      التحليلات
+     </a>
+<a class="" href="business-calendar.html">
+      التقويم
+     </a>
+<a class="" href="business-notifications.html">
+      الإشعارات
+     </a>
+<a class="" href="business-plans.html">
+      الباقات
+     </a>
+<a class="" href="business-onboarding.html">
+      دليل البدء
+     </a>
+<a class="" href="business-settings.html">
+      الإعدادات
+     </a>
+</nav>
+<div class="sidebottom">
+<div class="userchip">
+<strong>
+       حساب تجريبي
+      </strong>
+<br/>
+<small>
+       business
+      </small>
+</div>
+<a class="btn light full" href="index.html" data-logout="1">
+      تسجيل الخروج
+     </a>
+</div>
+</aside>
+<div class="main">
+<header class="dashtop">
+<div>
+<strong>
+       إنشاء عرض جديد
+      </strong>
+<div class="muted" style="font-size:11px">
+       تفاصيل كاملة وواقعية
+      </div>
+</div>
+<div class="row">
+<a class="btn light" href="search.html">
+       بحث
+      </a>
+<a class="btn light" href="business-notifications.html">
+       إشعارات
+      </a>
+</div>
+</header>
+<main class="content">
+<div class="panel" id="quickTemplatesPanel" style="max-width:900px;margin:0 auto 14px">
+<h3 style="margin:0 0 4px">ابدأ بسرعة من نموذج جاهز</h3>
+<p class="muted" style="font-size:12px;margin:0 0 12px">اختر نموذجًا وعدّل عليه — أسرع طريقة لنشر أول تجربة خلال أقل من دقيقة.</p>
+<div class="row wrap" style="gap:8px">
+<button type="button" class="btn light" data-template="dinner">عشاء لشخصين + 3 ستوريات</button>
+<button type="button" class="btn light" data-template="coffee">تجربة قهوة + ريل واحد</button>
+<button type="button" class="btn light" data-template="stay">إقامة ليلة + جولة تصوير</button>
+</div>
+</div>
+<form class="panel form" style="max-width:900px;margin:auto" id="offerForm">
+<div class="mada-wizard-step"><span class="mada-wizard-num">1</span><h3>الصور</h3></div>
+<div class="field">
+<label for="offerImageInput">صور العرض</label>
+<label class="mada-upload" id="offerUploadBox">
+  <span id="offerUploadHint">اضغط لاختيار صورة أو اسحبها هنا</span>
+  <input accept="image/*" id="offerImageInput" type="file"/>
+</label>
+</div>
+<div class="mada-wizard-step"><span class="mada-wizard-num">2</span><h3>الأساسيات</h3></div>
+<div class="field">
+<label for="offerTitle">العنوان</label>
+<input id="offerTitle"/>
+</div>
+<div class="grid cols2">
+<div class="field">
+<label for="offerCategory">التصنيف</label>
+<select id="offerCategory">
+<option value="restaurants">مطاعم</option>
+<option value="cafes">مقاهي</option>
+<option value="hotels">فنادق</option>
+<option value="events">فعاليات</option>
+<option value="fitness">لياقة</option>
+<option value="adventures">مغامرات</option>
+</select>
+</div>
+<div class="field">
+<label for="offerGovernorate">المحافظة</label>
+<select id="offerGovernorate">
+<option>
+          مسقط
+         </option>
+<option>
+          ظفار
+         </option>
+<option>
+          شمال الباطنة
+         </option>
+<option>
+          جنوب الباطنة
+         </option>
+<option>
+          الداخلية
+         </option>
+<option>
+          شمال الشرقية
+         </option>
+<option>
+          جنوب الشرقية
+         </option>
+<option>
+          الظاهرة
+         </option>
+<option>
+          البريمي
+         </option>
+<option>
+          مسندم
+         </option>
+<option>
+          الوسطى
+         </option>
+</select>
+</div>
+</div>
+<div class="grid cols2">
+<div class="field">
+<label for="offerCity">الولاية / المدينة</label>
+<select id="offerCity">
+<option>مسقط</option>
+<option>بوشر</option>
+<option>السيب</option>
+<option>مطرح</option>
+<option>صلالة</option>
+<option>صحار</option>
+<option>نزوى</option>
+</select>
+</div>
+<div class="field">
+<label for="offerArea">المنطقة</label>
+<input id="offerArea" placeholder="مثال: القرم، الموج، الحافة..."/>
+</div>
+</div>
+<div class="mada-wizard-step"><span class="mada-wizard-num">3</span><h3>المقابل المقدَّم</h3></div>
+<div class="grid cols2">
+<div class="field">
+<label for="offerCompType">نوع المقابل</label>
+<select id="offerCompType">
+<option value="barter">مقايضة (تجربة/إقامة/منتج)</option>
+<option value="paid">مدفوع</option>
+<option value="commission">عمولة على المبيعات</option>
+</select>
+</div>
+<div class="field">
+<label for="offerBudget">القيمة التقديرية (ر.ع) — اختياري إذا مقايضة</label>
+<input id="offerBudget" min="0" step="0.5" type="number" value="0"/>
+</div>
+</div>
+<div class="field">
+<label for="offerLocationNote">وصف الموقع - اختياري</label>
+<input id="offerLocationNote" placeholder="مثال: بالقرب من... / داخل مجمع..."/>
+</div>
+<div class="location-note">
+       📍 النموذج الحالي يستخدم المحافظة + الولاية + المنطقة. يمكن ربط خريطة/GPS لاحقًا في النسخة الإنتاجية.
+      </div>
+<div class="grid cols2">
+<div class="field">
+<label for="offerDate">
+         التاريخ
+        </label>
+<input id="offerDate" type="date"/>
+</div>
+<div class="field">
+<label for="offerTime">
+         الوقت
+        </label>
+<input id="offerTime" type="time"/>
+</div>
+</div>
+<div class="field">
+<label for="offerDeadline">آخر موعد للتقديم</label>
+<input id="offerDeadline" type="date"/>
+</div>
+<div class="mada-wizard-step"><span class="mada-wizard-num">4</span><h3>وصف التجربة</h3></div>
+<div class="field">
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+<label style="margin:0" for="offerDescription">الوصف</label>
+<button type="button" id="smartDraftBtn" class="mada-smart-draft-btn">
+<span id="smartDraftIcon" aria-hidden="true">✨</span> صياغة ذكية
+</button>
+</div>
+<textarea id="offerDescription" rows="4"></textarea>
+<div class="mada-smart-draft-badge hidden" id="smartDraftBadge">تمت الصياغة! يمكنك التعديل عليها بحرية</div>
+</div>
+<div class="mada-wizard-step"><span class="mada-wizard-num">5</span><h3>القواعد والتسليمات</h3></div>
+<div class="field">
+<label for="offerRules">القواعد (سطر لكل قاعدة)</label>
+<textarea id="offerRules" placeholder="الحضور في الموعد&#10;ذكر اسم الحساب في المحتوى" rows="3"></textarea>
+</div>
+<div class="field">
+<label for="offerDeliverables">
+        التسليمات المطلوبة (سطر لكل عنصر)
+       </label>
+<textarea id="offerDeliverables" placeholder="2 ستوري&#10;ريل واحد" rows="3"></textarea>
+</div>
+<div class="mada-wizard-step"><span class="mada-wizard-num">6</span><h3>الإعدادات النهائية والنشر</h3></div>
+<div class="grid cols2">
+<div class="field">
+<label for="offerSeats">المقاعد</label>
+<input id="offerSeats" type="number" min="1" max="100" value="4"/>
+</div>
+<div class="field">
+<label for="offerMinFollowers">الحد الأدنى للمتابعين</label>
+<input id="offerMinFollowers" placeholder="5K+"/>
+</div>
+</div>
+<section class="theo-live-preview" id="theoLivePreview" aria-live="polite">
+<div class="theo-preview-head"><div><span class="eyebrow">معاينة مباشرة</span><h3>هكذا ستظهر التجربة لصانع المحتوى</h3></div><span class="badge blue">Preview</span></div>
+<article class="theo-preview-card">
+<div class="theo-preview-image photo-restaurant" id="previewImage"><span class="theo-preview-category" id="previewCategory">تجربة</span></div>
+<div class="theo-preview-body"><h3 id="previewTitle">عنوان التجربة</h3><p id="previewDescription">اكتب وصف التجربة وسيظهر هنا مباشرة.</p><div class="theo-preview-meta"><span id="previewLocation">📍 عُمان</span><span id="previewSeats">◉ 4 مقاعد</span></div></div>
+</article></section>
+<div class="row wrap" style="gap:8px">
+<button class="btn violet" id="publishOfferBtn" type="button">
+       نشر العرض
+      </button>
+<button class="btn light" id="saveDraftBtn" type="button">حفظ كمسودة</button>
+</div>
+<p class="theo-demo-note" style="margin-top:8px">نسخة تجريبية: يتم النشر والحفظ على هذا المتصفح فقط إلى حين ربط المنصة بالخادم.</p>
+</form>
+</main>
+</div>
+</div>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script src="theo-create-offer.js"></script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

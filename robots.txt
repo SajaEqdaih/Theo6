@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin-
+Disallow: /owner-dashboard.html
+Disallow: /business-dashboard.html
+Disallow: /applicants.html
+Disallow: /create-offer.html
+Disallow: /influencer-my-offers.html
+Disallow: /saved-offers.html
+
+Sitemap: https://sajaeqdaih.github.io/The_-O/sitemap.xml

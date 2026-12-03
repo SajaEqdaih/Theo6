@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>
+   طلبات التعاون | The O
+  </title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="influencer">
+<header class="top">
+<div class="container topin">
+<a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a href="index.html#discover">الفرص</a><a href="influencer-my-offers.html">طلبات التعاون</a><a href="saved-offers.html">المحفوظات</a><a href="influencer-profile.html">حسابي</a></nav>
+</div>
+</header>
+<section class="section">
+<div class="container">
+<div class="section-head">
+<div>
+<span class="eyebrow">حالة طلباتك</span>
+<h1>طلبات التعاون</h1>
+<p>تابع كل طلب قدمته واعرف الخطوة الحالية بوضوح.</p>
+</div>
+<a class="btn light" href="index.html#discover">استعراض فرص جديدة</a>
+</div>
+<div class="panel offers-toolbar">
+<div class="filter-chips" id="myOffersFilters">
+<button type="button" class="filter-chip active" data-offer-filter="all">الكل <span id="cnt-all">0</span></button>
+<button type="button" class="filter-chip" data-offer-filter="pending">قيد المراجعة <span id="cnt-pending">0</span></button>
+<button type="button" class="filter-chip" data-offer-filter="accepted">مقبول <span id="cnt-accepted">0</span></button>
+<button type="button" class="filter-chip" data-offer-filter="in_review">قيد التسليم <span id="cnt-in_review">0</span></button>
+<button type="button" class="filter-chip" data-offer-filter="completed">مكتمل <span id="cnt-completed">0</span></button>
+<button type="button" class="filter-chip" data-offer-filter="closed">ملغي / غير مقبول <span id="cnt-closed">0</span></button>
+</div>
+</div>
+<div class="my-offers-grid" id="myOffersGrid"></div>
+<div class="panel hidden" id="myOffersEmpty"></div>
+</div>
+</div>
+</section>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script>
+(function(){
+  var grid = document.getElementById("myOffersGrid");
+  var empty = document.getElementById("myOffersEmpty");
+  var myUid = MadaSession.currentCreatorUid();
+  var U = MadaDB.util, esc = U.escapeHtml;
+  function L(ar,en){ return U.lang()==="en"?en:ar; }
+  var STEP_ORDER = ["pending","accepted","in_review","completed"];
+  var GROUP = { negotiating:"pending", confirmed:"accepted", in_progress:"accepted", rejected:"closed", cancelled:"closed" };
+  var clearSkeleton = MadaUI.skeleton(grid, { rows: 3 });
+  var allApps = [];
+  function group(s){ return GROUP[s] || s; }
+  function statusStep(status){ var i = STEP_ORDER.indexOf(group(status)); return i === -1 ? 0 : i; }
+  function cardHtml(a){
+    var st = U.statusInfo(a.status);
+    var offer = a.offer || {};
+    var closed = group(a.status) === "closed";
+    var step = statusStep(a.status);
+    var stepNames = ["تم التقديم","القبول","التسليم","الاعتماد"];
+    var stepsHtml = closed ? "" : stepNames.map(function(name, i){
+      var cls = i < step ? "done" : (i === step ? "current" : "");
+      var line = i < stepNames.length - 1 ? '<div class="status-line '+(i < step ? "done" : "")+'"></div>' : "";
+      return '<div class="status-step '+cls+'"><b>'+(i < step ? "✓" : (i+1))+'</b><span>'+name+'</span></div>'+line;
+    }).join("");
+    var detailsHref = offer.offerId ? U.offerUrl(offer, "creator") : "index.html#discover";
+    var actions = '<a class="btn light" href="'+detailsHref+'">عرض التفاصيل</a>';
+    if(U.OCCUPYING.indexOf(a.status) > -1 && a.status !== "in_review" && a.status !== "completed"){
+      actions += '<button type="button" class="btn violet" data-proof-app="'+esc(a.applicationId)+'">رفع إثبات التسليم</button><button type="button" class="btn light" data-cancel-booking="'+esc(a.applicationId)+'">إلغاء الحجز</button>';
+    } else if(a.status === "pending" || a.status === "negotiating"){
+      actions += '<button type="button" class="btn light" data-cancel-booking="'+esc(a.applicationId)+'">سحب الطلب</button>';
+    } else if(a.status === "in_review"){
+      actions += '<button type="button" class="btn light" disabled>بانتظار اعتماد صاحب النشاط</button>';
+    } else if(a.status === "completed" && a.rating == null){
+      actions += '<button type="button" class="btn light" data-rate-app="'+esc(a.applicationId)+'">تقييم التجربة</button>';
+    } else if(a.status === "completed"){
+      actions += '<span class="badge violet">تم التقييم ★'+esc(a.rating)+'</span>';
+    }
+    var booking = "";
+    if(a.bookingRef && U.OCCUPYING.indexOf(a.status) > -1){
+      booking = '<div class="theo-booking-note"><b>موعد تجربتك</b>'+
+        '<span data-i18n-skip>📅 '+esc(U.formatDate(offer.eventDate) || L("سيتم تحديد التاريخ","Date to be confirmed"))+(offer.eventTime ? ' · ⏰ '+esc(U.formatTime(offer.eventTime)) : "")+'</span>'+
+        '<span class="theo-booking-ref">رقم الحجز: <code data-i18n-skip>'+esc(a.bookingRef)+'</code> <button type="button" class="btn light theo-copy-btn" data-copy="'+esc(a.bookingRef)+'">نسخ</button></span>'+
+        '<span class="theo-demo-note">رقم تجريبي — سيصدر الرقم الفعلي من النظام لاحقًا.</span></div>';
+    }
+    var cancelInfo = a.status === "cancelled" && a.cancelReason ? '<p class="muted" style="font-size:12px">سبب الإلغاء: <span data-i18n-skip>'+esc(a.cancelReason)+'</span></p>' : "";
+    return '<article class="my-offer-card" data-status="'+esc(a.status)+'">'+
+      '<div class="my-offer-accent '+esc(group(a.status))+'"></div>'+
+      '<div class="my-offer-main">'+
+        '<div class="my-offer-header"><div>'+
+          '<span class="badge '+st.color+'" data-i18n-skip>'+esc(st.label)+'</span>'+
+          '<h3 data-i18n-skip>'+esc(U.pick(offer,"title") || L("فرصة غير متاحة","Opportunity unavailable"))+'</h3><p data-i18n-skip>'+esc(U.pick(offer,"businessName"))+'</p>'+
+        '</div><span class="offer-code" data-i18n-skip>#'+esc(a.applicationId.slice(-6).toUpperCase())+'</span></div>'+
+        '<div class="my-offer-info" data-i18n-skip><span>📍 '+esc(U.placeLabel(offer.city) || "—")+'</span><span>📅 '+esc(U.formatDate(offer.eventDate) || "—")+'</span></div>'+
+        booking + cancelInfo +
+        (stepsHtml ? '<div class="status-progress">'+stepsHtml+'</div>' : "")+
+        '<div class="my-offer-actions">'+actions+'</div>'+
+      '</div></article>';
+  }
+  function render(list){
+    if(!list.length){
+      grid.innerHTML = "";
+      var f = (document.querySelector("#myOffersFilters .filter-chip.active")||{}).getAttribute ? document.querySelector("#myOffersFilters .filter-chip.active").getAttribute("data-offer-filter") : "all";
+      empty.innerHTML = allApps.length && f !== "all"
+        ? MadaUI.emptyState({art:"search",title:"لا توجد طلبات بهذه الحالة",text:"جرّب اختيار حالة أخرى من الفلاتر أعلاه."})
+        : MadaUI.emptyState({art:"applicants",title:"لم تقدّم على أي فرصة بعد",text:"تصفّح الفرص المتاحة وقدّم على التجربة التي تناسبك.",actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>'});
+      empty.classList.remove("hidden");
+      return;
+    }
+    empty.classList.add("hidden");
+    grid.innerHTML = list.map(cardHtml).join("");
+  }
+  function updateCounts(){
+    var counts = { all: allApps.length, pending: 0, accepted: 0, in_review: 0, completed: 0, closed: 0 };
+    allApps.forEach(function(a){ var g = group(a.status); if(counts[g] != null) counts[g]++; });
+    Object.keys(counts).forEach(function(k){ var el = document.getElementById("cnt-"+k); if(el) el.textContent = counts[k]; });
+  }
+  function applyFilter(f){ render(f === "all" ? allApps : allApps.filter(function(a){ return group(a.status) === f; })); }
+  function activeFilter(){ var b = document.querySelector("#myOffersFilters .filter-chip.active"); return b ? b.getAttribute("data-offer-filter") : "all"; }
+  document.getElementById("myOffersFilters").addEventListener("click", function(e){
+    var btn = e.target.closest(".filter-chip"); if(!btn) return;
+    document.querySelectorAll("#myOffersFilters .filter-chip").forEach(function(b){ b.classList.remove("active"); b.setAttribute("aria-pressed","false"); });
+    btn.classList.add("active"); btn.setAttribute("aria-pressed","true");
+    applyFilter(btn.getAttribute("data-offer-filter"));
+  });
+  grid.addEventListener("click", function(e){
+    var copy = e.target.closest("[data-copy]");
+    if(copy){ MadaUI.copy(copy.getAttribute("data-copy"), "تم نسخ رقم الحجز"); return; }
+    var cancel = e.target.closest("[data-cancel-booking]");
+    if(cancel){
+      var id = cancel.getAttribute("data-cancel-booking");
+      var d = MadaUI.openDialog({ title: "إلغاء الحجز", render: function(box){
+        box.innerHTML = '<div class="field"><label for="cancelReason">سبب الإلغاء</label><textarea id="cancelReason" rows="4" maxlength="400" placeholder="اكتب سبب الإلغاء هنا..."></textarea></div><p class="muted" style="font-size:12px">سيظهر السبب لصاحب النشاط.</p><button type="button" class="btn red full" id="confirmCancel" style="margin-top:12px">تأكيد إلغاء الحجز</button>';
+        box.querySelector("#confirmCancel").addEventListener("click", function(){
+          var r = box.querySelector("#cancelReason").value.trim();
+          if(!r){ MadaUI.toast("اكتب سبب الإلغاء قبل المتابعة","warning"); box.querySelector("#cancelReason").focus(); return; }
+          MadaDB.cancelApplication(id, r, "creator").then(function(){ MadaUI.toast("تم إلغاء الحجز","success"); d.close(); load(); });
+        });
+      }});
+      return;
+    }
+    var proofBtn = e.target.closest("[data-proof-app]");
+    if(proofBtn){
+      var appId = proofBtn.getAttribute("data-proof-app");
+      var dialog = MadaUI.openDialog({ title: "رفع إثبات التسليم", render: function(body){
+        body.innerHTML =
+          '<div class="field"><label for="proofUrl">رابط المحتوى المنشور</label><input id="proofUrl" type="url" dir="ltr" placeholder="https://"></div>'+
+          '<div class="field" style="margin-top:10px"><label for="proofNote">ملاحظة (اختياري)</label><textarea id="proofNote" rows="3" placeholder="أي تفاصيل إضافية عن التسليم"></textarea></div>'+
+          '<button type="button" class="btn violet full" id="sendProofBtn" style="margin-top:12px">إرسال للمراجعة</button>';
+        body.querySelector("#sendProofBtn").addEventListener("click", function(){
+          var url = U.safeUrl(body.querySelector("#proofUrl").value);
+          if(!url){ MadaUI.toast("الرجاء إضافة رابط صحيح يبدأ بـ https://", "warning"); return; }
+          MadaDB.submitProof(appId, url, body.querySelector("#proofNote").value.trim()).then(function(){
+            MadaUI.toast("تم إرسال الإثبات للمراجعة", "success"); dialog.close(); load();
+          });
+        });
+      }});
+      return;
+    }
+    var rateBtn = e.target.closest("[data-rate-app]");
+    if(rateBtn){
+      var appId2 = rateBtn.getAttribute("data-rate-app"), chosen = 0;
+      var dialog2 = MadaUI.openDialog({ title: "تقييم التجربة", render: function(body){
+        body.innerHTML = '<div id="starsHost" style="margin-bottom:14px"></div><textarea id="reviewText" rows="3" aria-label="رأيك" placeholder="اكتب رأيك عن التعاون (اختياري)"></textarea><button type="button" class="btn violet full" id="sendRateBtn" style="margin-top:12px">إرسال التقييم</button>';
+        MadaUI.stars(body.querySelector("#starsHost"), { value: 0, editable: true, onChange: function(v){ chosen = v; } });
+        body.querySelector("#sendRateBtn").addEventListener("click", function(){
+          if(!chosen){ MadaUI.toast("اختر عدد النجوم أولًا", "warning"); return; }
+          MadaDB.submitRating(appId2, chosen, body.querySelector("#reviewText").value.trim()).then(function(){
+            MadaUI.toast("شكرًا لتقييمك!", "success"); dialog2.close(); load();
+          });
+        });
+      }});
+    }
+  });
+  function load(){
+    MadaDB.getApplicationsByUser(myUid).then(function(apps){
+      clearSkeleton();
+      allApps = apps;
+      updateCounts();
+      applyFilter(activeFilter());
+    }).catch(function(){
+      clearSkeleton();
+      grid.innerHTML = "";
+      empty.innerHTML = MadaUI.emptyState({art:"notfound",title:"تعذّر تحميل الطلبات",text:"حدّث الصفحة وحاول مرة أخرى."});
+      empty.classList.remove("hidden");
+    });
+  }
+  document.addEventListener("mada-language-change", function(){ applyFilter(activeFilter()); });
+  load();
+})();
+</script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

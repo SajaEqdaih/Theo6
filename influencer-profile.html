@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملف صانع المحتوى | The O</title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="influencer">
+<header class="top">
+<div class="container topin">
+<a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a href="index.html#discover">الفرص</a><a href="influencer-my-offers.html">طلبات التعاون</a><a href="saved-offers.html">المحفوظات</a><a href="influencer-profile.html">حسابي</a></nav>
+</div>
+</header>
+<section class="section">
+<div class="container" style="max-width:900px">
+<div class="mada-profile-head">
+<div class="mada-avatar" id="pfAvatar" data-i18n-skip>—</div>
+<div>
+<h1><span id="pfName" data-i18n-skip>—</span> <span class="mada-verified-tick hidden" id="pfVerified" title="حساب موثّق">✓</span></h1>
+<p class="muted" id="pfMeta" data-i18n-skip></p>
+<div class="mada-interest-tags" id="pfInterests"></div>
+</div>
+</div>
+<div class="stats mada-profile-stats">
+<div class="stat"><strong id="pfFollowers" data-i18n-skip>—</strong><p>متابع</p></div>
+<div class="stat"><strong id="pfApps">—</strong><p>طلبات مقدّمة</p></div>
+<div class="stat"><strong id="pfCompleted">—</strong><p>تعاون مكتمل</p></div>
+<div class="stat"><strong id="pfCompletion">—</strong><p>اكتمال الملف</p></div>
+</div>
+<form class="form" style="margin-top:32px" id="pfForm" novalidate>
+<div class="section-head" style="margin-bottom:16px">
+<div><h2 style="font-size:18px">تعديل البيانات</h2></div>
+</div>
+<div class="grid cols2">
+<div class="field"><label for="pfInName">الاسم</label><input id="pfInName" autocomplete="name" maxlength="60"/></div>
+<div class="field"><label for="pfInCity">الموقع</label><select id="pfInCity"><option>مسقط</option><option>بوشر</option><option>السيب</option><option>مطرح</option><option>صلالة</option><option>صحار</option><option>نزوى</option></select></div>
+</div>
+<div class="grid cols2">
+<div class="field"><label for="pfInInstagram">حساب إنستغرام</label><input id="pfInInstagram" dir="ltr" placeholder="@username"/></div>
+<div class="field"><label for="pfInTiktok">حساب تيك توك</label><input id="pfInTiktok" dir="ltr" placeholder="@username"/></div>
+</div>
+<div class="field"><label for="pfInFollowers">عدد المتابعين</label><input id="pfInFollowers" dir="ltr" inputmode="numeric" placeholder="12000 / 12K"/></div>
+<div class="field"><label for="pfInBio">نبذة</label><textarea id="pfInBio" rows="4" maxlength="300"></textarea></div>
+<button class="btn violet" type="submit">حفظ التغييرات</button>
+</form>
+<div class="panel" style="margin-top:24px">
+<h2 style="font-size:18px">الحساب والأمان</h2>
+<p class="muted" style="font-size:12px">تغيير كلمة المرور يتطلب ربط المنصة بالخادم، وسيُفعّل لاحقًا.</p>
+<div class="row wrap" style="gap:8px">
+<a class="btn light" href="forgot-password.html?mode=change">تغيير كلمة المرور</a>
+<a class="btn light" href="index.html" data-logout="1">تسجيل الخروج</a>
+</div>
+</div>
+</div>
+</section>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script>
+(function(){
+  var U = MadaDB.util, uid = MadaSession.currentCreatorUid();
+  var $ = function(id){ return document.getElementById(id); };
+  var profile = {};
+  function completion(p){ var keys=["name","city","instagram","followers","bio"]; var n=keys.filter(function(k){ return p[k]; }).length + ((p.interests||[]).length?1:0); return Math.round(n/6*100); }
+  function paint(){
+    var p = profile, name = U.pick(p,"name") || MadaSession.get().name || "—";
+    $("pfName").textContent = name;
+    $("pfAvatar").textContent = (name || "?").trim().charAt(0).toUpperCase();
+    $("pfVerified").classList.toggle("hidden", p.verificationStatus !== "verified");
+    $("pfMeta").textContent = [p.instagram || p.tiktok, p.city ? "📍 " + U.placeLabel(p.city) : ""].filter(Boolean).join(" · ");
+    $("pfInterests").innerHTML = (p.interests||[]).map(function(k){ return '<span class="tag" data-i18n-skip>'+U.escapeHtml(U.categoryLabel(k))+'</span>'; }).join("");
+    $("pfFollowers").textContent = p.followers ? U.formatFollowers(p.followers) : "—";
+    $("pfCompletion").textContent = completion(p) + "%";
+  }
+  function load(){
+    Promise.all([MadaDB.getUserProfile(uid), MadaDB.getApplicationsByUser(uid)]).then(function(r){
+      profile = r[0] || { name: MadaSession.get().name };
+      var apps = r[1];
+      $("pfApps").textContent = apps.length;
+      $("pfCompleted").textContent = apps.filter(function(a){ return a.status === "completed"; }).length;
+      $("pfInName").value = profile.name || "";
+      if(profile.city) $("pfInCity").value = profile.city;
+      $("pfInInstagram").value = profile.instagram || "";
+      $("pfInTiktok").value = profile.tiktok || "";
+      $("pfInFollowers").value = profile.followers || "";
+      $("pfInBio").value = profile.bio || "";
+      paint();
+    });
+  }
+  $("pfForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("pfInName").value.trim();
+    if(!name){ MadaUI.toast("الرجاء كتابة الاسم","warning"); $("pfInName").focus(); return; }
+    var patch = { name:name, city:$("pfInCity").value, instagram:$("pfInInstagram").value.trim(), tiktok:$("pfInTiktok").value.trim(), followers:U.parseFollowers($("pfInFollowers").value), bio:$("pfInBio").value.trim() };
+    if(name !== profile.name) patch.nameEn = "";
+    MadaDB.updateUserProfile(uid, patch).then(function(){
+      var s = MadaSession.get(); s.name = name; MadaSession.set(s);
+      MadaUI.toast("تم الحفظ","success"); load();
+    });
+  });
+  document.addEventListener("mada-language-change", paint);
+  load();
+})();
+</script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

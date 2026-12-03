@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>
+   تفاصيل العرض | The O
+  </title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="influencer">
+<header class="top">
+<div class="container topin">
+<a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a href="index.html#discover">الفرص</a><a href="influencer-my-offers.html">طلبات التعاون</a><a href="saved-offers.html">المحفوظات</a><a href="influencer-profile.html">حسابي</a></nav>
+</div>
+</header>
+<section class="section offer-detail-v2" id="offerPage" aria-busy="true">
+<div class="container">
+<a class="back-link" href="index.html#discover">← العودة للعروض في الرئيسية</a>
+<div id="offerContent">
+<div class="offer-hero-v2">
+<div class="offer-visual-v2" id="offerVisual" role="img" aria-label="">
+<div class="offer-visual-copy">
+<span class="badge violet" id="offerCategory"></span>
+<span class="badge green" id="offerStateBadge">متاح</span>
+<h1 id="offerTitle" data-i18n-skip></h1>
+<p id="offerBiz"></p>
+</div>
+</div>
+<aside class="offer-summary-v2">
+<div class="summary-kicker">تفاصيل التجربة</div>
+<h2>كل ما تحتاج معرفته قبل التقديم</h2>
+<div class="summary-grid">
+<div><small>الموعد</small><strong id="offerDate"></strong></div>
+<div><small>الوقت</small><strong id="offerTime"></strong></div>
+<div><small>الموقع</small><strong id="offerLocation"></strong></div>
+<div><small>آخر موعد للتقديم</small><strong id="offerDeadline"></strong></div>
+</div>
+<div class="value">
+<strong>ما تتضمنه التجربة</strong>
+<p id="offerIncludes" data-i18n-skip></p>
+</div>
+<button type="button" class="btn violet full" id="applyBtn">تقديم الطلب</button>
+<div id="applicationState"></div>
+</aside>
+</div>
+<div class="offer-content-v2">
+<main class="offer-main-v2">
+<section class="panel">
+<span class="eyebrow">التجربة</span>
+<h2>عن التجربة</h2>
+<p class="offer-description-v2" id="offerDescription" data-i18n-skip></p>
+</section>
+<section class="panel">
+<span class="eyebrow">من صانع المحتوى</span>
+<h2>التسليمات المطلوبة</h2>
+<div class="deliverables-v2" id="offerDeliverables" data-i18n-skip></div>
+</section>
+<section class="panel rules-panel">
+<span class="eyebrow">قبل التقديم</span>
+<h2>القواعد والشروط</h2>
+<p class="muted">كل قاعدة تظهر في سطر مستقل لسهولة القراءة.</p>
+<div class="rules-list" id="offerRules" data-i18n-skip></div>
+</section>
+</main>
+<aside class="offer-side-v2">
+<div class="panel sticky-card">
+<h3>شروط صانع المحتوى</h3>
+<div class="side-detail"><small>التصنيف</small><strong id="offerCategorySide"></strong></div>
+<div class="side-detail"><small>الحد الأدنى للمتابعين</small><strong id="offerFollowers"></strong></div>
+<div class="side-detail"><small>المقاعد المتبقية</small><strong id="offerSeats"></strong></div>
+<hr/>
+<h3>الموقع</h3>
+<div class="location-stack" id="offerLocationStack"></div>
+<p class="muted">يظهر العنوان الدقيق بعد القبول عند الحاجة.</p>
+<button type="button" class="btn light full" id="offerSaveBtn" data-save=""><span data-save-icon>♡</span> <span data-save-label>حفظ العرض</span></button>
+</div>
+</aside>
+</div>
+</div>
+</div>
+</section>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+
+<script src="theo-offers.js"></script>
+<script src="theo-offer-detail.js"></script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملف النشاط | The O</title>
+<meta name="description" content="الملف العام للنشاط والتجارب المتاحة على The O.">
+<link rel="canonical" href="https://sajaeqdaih.github.io/The_-O/business-profile.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The O">
+<meta property="og:title" content="ملف النشاط | The O">
+<meta property="og:description" content="الملف العام للنشاط والتجارب المتاحة على The O.">
+<meta property="og:image" content="https://sajaeqdaih.github.io/The_-O/assets/images/hero-oman.jpg">
+<meta property="og:locale" content="ar_OM">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="guest">
+<header class="top">
+<div class="container topin">
+<a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
+<nav class="nav">
+<a href="how-it-works.html">
+      كيف تعمل؟
+     </a>
+<a href="index.html#discover">
+      اكتشف
+     </a>
+<a href="index.html#cities">
+      المدن
+     </a>
+<a href="influencer-register.html">
+      صانع محتوى
+     </a>
+<a href="business-register.html">
+      صاحب نشاط
+     </a>
+<a href="login.html">
+      دخول
+     </a>
+</nav>
+<a class="btn primary" href="login.html">
+     تسجيل الدخول
+    </a>
+</div>
+</header>
+<section class="section">
+<div class="container" style="max-width:900px">
+<div class="mada-profile-head">
+<div class="mada-avatar" id="bpAvatar" data-i18n-skip>—</div>
+<div>
+<h1><span id="bpName" data-i18n-skip>—</span> <span class="mada-verified-tick hidden" id="bpVerified" title="نشاط موثّق">✓</span></h1>
+<p class="muted" id="bpMeta" data-i18n-skip></p>
+</div>
+</div>
+<div class="stats mada-profile-stats">
+<div class="stat"><strong id="bpOffers">—</strong><p>تجارب منشورة</p></div>
+<div class="stat"><strong id="bpCollabs">—</strong><p>تعاون مكتمل</p></div>
+<div class="stat"><strong id="bpRating">—</strong><p>تقييم</p></div>
+<div class="stat"><strong id="bpVerifLabel" data-i18n-skip>—</strong><p>حالة التوثيق</p></div>
+</div>
+<div class="mada-gallery" id="bpOffersGrid" style="margin-top:24px"></div>
+</div>
+</section>
+<footer class="footer">
+<div class="container footerin">
+<div>
+<strong>
+      The O
+     </strong>
+<p>
+      منصة لاكتشاف التجارب وربط صناع المحتوى بأصحاب الأنشطة في سلطنة عُمان.
+     </p>
+</div>
+<div class="row wrap">
+<a class="btn light" href="https://wa.me/96890000000">
+      WhatsApp
+     </a>
+<a class="btn light" href="mailto:hello@theo.om">
+      Email
+     </a>
+<a class="btn light" href="faq.html">
+      FAQ
+     </a>
+</div>
+</div>
+</footer>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script src="theo-offers.js"></script>
+<script>
+(function(){
+  var U = MadaDB.util, $ = function(id){ return document.getElementById(id); };
+  var q = new URLSearchParams(location.search).get("id");
+  var s = MadaSession.get();
+  var uid = q || (s.role === "business" && s.uid) || "biz_luna";
+  function render(){
+    Promise.all([MadaDB.getUserProfile(uid), MadaDB.getBusinessStats(uid), MadaDB.getOffers({ businessUid: uid, publicOnly: true })]).then(function(r){
+      var p = r[0], st = r[1], offers = r[2];
+      if(!p || p.role !== "business"){
+        document.querySelector(".mada-profile-head").parentNode.innerHTML = MadaUI.emptyState({ art:"notfound", title:"لم نعثر على هذا النشاط", text:"تأكد من الرابط أو تصفّح الفرص المتاحة.", actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>' });
+        return;
+      }
+      var name = U.pick(p,"name");
+      document.title = name + " | The O";
+      $("bpName").textContent = name;
+      $("bpAvatar").textContent = name.trim().charAt(0).toUpperCase();
+      var v = U.verificationInfo(p.verificationStatus);
+      $("bpVerified").classList.toggle("hidden", v.key !== "verified");
+      $("bpMeta").textContent = [p.category ? U.categoryLabel(p.category) : "", p.city ? "📍 " + U.placeLabel(p.city) : ""].filter(Boolean).join(" · ");
+      $("bpOffers").textContent = offers.length;
+      $("bpCollabs").textContent = st.completed;
+      $("bpRating").textContent = st.avgRating ? st.avgRating : "—";
+      $("bpVerifLabel").textContent = v.label;
+      TheOOffers.renderCards($("bpOffersGrid"), offers);
+    });
+  }
+  document.addEventListener("mada-language-change", render);
+  render();
+})();
+</script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>
+   ابدأ نشاطك | The O للأعمال
+  </title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="business">
+<header class="top">
+<div class="container topin">
+<a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
+<nav class="nav">
+<a href="how-it-works.html">
+      كيف تعمل؟
+     </a>
+<a href="faq.html">
+      المساعدة
+     </a>
+</nav>
+<a class="btn light" href="business-dashboard.html">
+     لوحة الأعمال
+    </a>
+</div>
+</header>
+<section class="section">
+<div class="container">
+<div class="section-head">
+<div>
+<span class="eyebrow">
+       أنت الآن هنا
+      </span>
+<h1>
+       جهّز نشاطك بدون لخبطة
+      </h1>
+<p>
+       ما تحتاج تعمل كل شيء مرة واحدة. هذه الخريطة توضح لك المسار كاملًا قبل ما تبدأ.
+      </p>
+</div>
+</div>
+<div class="mada-owner-guide" id="onboardingChecklist">
+<div class="mada-clear-card" data-step="profile">
+<span class="num">
+       01 · مكتمل ✓
+      </span>
+<h3>
+       توثيق بيانات النشاط
+      </h3>
+<p>
+       تم حفظ اسم النشاط، النوع، المحافظة وطريقة التواصل.
+      </p>
+</div>
+<div class="mada-clear-card" data-step="offer" id="stepOffer">
+<span class="num" id="stepOfferNum">
+       02 · الآن
+      </span>
+<h3>
+       إضافة أول تجربة ضيافة لاستقطاب صناع المحتوى
+      </h3>
+<p>
+       صور، موعد، ما تتضمنه التجربة والمطلوب من صانع المحتوى. أقل من دقيقة باستخدام نموذج جاهز.
+      </p>
+<a class="btn violet full" href="create-offer.html?from=onboarding" id="stepOfferBtn" style="margin-top:10px">
+       ابدأ الآن — أنشئ أول تجربة
+      </a>
+</div>
+<div class="mada-clear-card" data-step="bookings" id="stepBookings">
+<span class="num" id="stepBookingsNum">
+       03
+      </span>
+<h3>
+       استقبال طلبات صناع المحتوى وتأكيد الموعد
+      </h3>
+<p id="stepBookingsCopy">
+       بعد نشر أول تجربة، تبدأ طلبات صنّاع المحتوى بالوصول هنا مباشرة.
+      </p>
+<a class="btn light full" href="applicants.html" style="margin-top:10px" id="stepBookingsBtn">
+       مراجعة المتقدمين
+      </a>
+</div>
+</div>
+<div class="panel" style="margin-top:14px">
+<div class="between">
+<div>
+<h3>
+        بدك تفهم الصورة كاملة أولًا؟
+       </h3>
+<p class="muted">
+        صفحة «كيف تعمل The O» تشرح مسار الزائر، صانع المحتوى، صاحب النشاط، والإدارة بدون مصطلحات معقدة.
+       </p>
+</div>
+<a class="btn light" href="how-it-works.html">
+       اشرح لي كل شيء
+      </a>
+</div>
+</div>
+</div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  var uid = (window.MadaSession ? MadaSession.currentBusinessUid() : "biz_luna");
+  function markDone(cardId, numId){
+    var card = document.getElementById(cardId);
+    var num = document.getElementById(numId);
+    if(card) card.classList.add("done-step");
+    if(num) num.textContent = num.textContent.split("·")[0] + "· مكتمل ✓";
+  }
+  MadaDB.getOffers({ businessUid: uid }).then(function(offers){
+    if(offers.length){
+      markDone("stepOffer","stepOfferNum");
+      document.getElementById("stepOfferBtn").textContent = "أضف تجربة أخرى";
+      document.getElementById("stepOfferBtn").className = "btn light full";
+    }
+    MadaDB.getBusinessStats(uid).then(function(stats){
+      if(stats.totalApplicants > 0){
+        markDone("stepBookings","stepBookingsNum");
+        document.getElementById("stepBookingsCopy").textContent = "وصلك " + stats.totalApplicants + " طلب تعاون حتى الآن.";
+      } else if(!offers.length){
+        document.getElementById("stepBookingsBtn").setAttribute("aria-disabled","true");
+        document.getElementById("stepBookingsBtn").style.opacity = ".55";
+      }
+    });
+  });
+});
+</script>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

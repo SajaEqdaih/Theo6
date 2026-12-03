@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تسجيل الدخول | The O</title>
+<meta name="description" content="سجّل الدخول إلى حسابك في The O.">
+<link rel="canonical" href="https://sajaeqdaih.github.io/The_-O/login.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The O">
+<meta property="og:title" content="تسجيل الدخول | The O">
+<meta property="og:description" content="سجّل الدخول إلى حسابك في The O.">
+<meta property="og:image" content="https://sajaeqdaih.github.io/The_-O/assets/images/hero-oman.jpg">
+<meta property="og:locale" content="ar_OM">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="guest">
+<div class="auth">
+<div class="auth-side">
+<div>
+<span class="eyebrow">
+      The O
+     </span>
+<h1>
+      أهلًا برجعتك 👋
+     </h1>
+<p>
+      دخول بسيط وواضح. استخدم الجوال أو البريد، وما بنطلب منك خطوات إضافية بدون داعي.
+     </p>
+<div class="mada-trust-strip">
+<div class="mada-trust-item">
+<b>
+        واضح
+       </b>
+<span>
+        تعرف أين أنت وما الخطوة التالية.
+       </span>
+</div>
+<div class="mada-trust-item">
+<b>
+        خفيف
+       </b>
+<span>
+        أقل عدد ممكن من الحقول.
+       </span>
+</div>
+<div class="mada-trust-item">
+<b>
+        مساعدة مباشرة
+       </b>
+<span>
+        مساعد The O موجود في كل صفحة.
+       </span>
+</div>
+</div>
+</div>
+</div>
+<div class="auth-main">
+<form class="auth-card form" id="mada-login-form">
+<a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
+<div class="mada-stepbar">
+<span class="mada-step active">
+</span>
+</div>
+<h2>
+      تسجيل الدخول
+     </h2>
+<p class="muted" id="mada-login-copy">
+      خطوة واحدة فقط.
+     </p>
+<div class="field">
+<label for="mada-login-contact">
+       البريد أو الجوال
+      </label>
+<input id="mada-login-contact" name="username" autocomplete="username" placeholder="+968 أو name@email.com" required=""/>
+</div>
+<div class="field">
+<label for="mada-login-password">
+       كلمة المرور
+      </label>
+<input id="mada-login-password" name="password" autocomplete="current-password" required="" type="password"/>
+<a class="theo-forgot-link" href="forgot-password.html">نسيت كلمة المرور؟</a>
+</div>
+<button class="btn violet full">
+      متابعة
+     </button>
+<div class="mada-role-hint">
+<span>
+       أول مرة في The O؟
+      </span>
+<span>
+<a href="influencer-register.html">
+        حساب صانع محتوى
+       </a>
+       ·
+       <a href="business-register.html">
+        حساب نشاط
+       </a>
+</span>
+</div>
+<div class="mada-help-inline">
+<a href="how-it-works.html">
+       كيف تعمل The O؟
+      </a>
+<a href="faq.html">
+       عندي سؤال
+      </a>
+</div>
+</form>
+</div>
+</div>
+
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script>
+/* FRONT-END SIMULATION: there is no backend, so no password is checked or stored.
+   The password value is discarded immediately. Real authentication must replace this. */
+(function(){
+  var params = new URLSearchParams(location.search);
+  var returnPath = MadaAuth.safeReturn(params.get("return"));
+  var R = window.MadaRoutes || {BUSINESS_PROTECTED:[],INFLUENCER_PROTECTED:[]};
+  var copy = document.getElementById("mada-login-copy");
+  if(params.get("reason")==="role") copy.textContent = "هذه الصفحة مخصّصة لنوع حساب آخر. سجّل الدخول بالحساب المناسب للمتابعة.";
+  else if(returnPath) copy.textContent = "سجّل الدخول للمتابعة إلى الصفحة التي طلبتها.";
+  // keep the return target when switching to sign-up
+  if(returnPath){
+    document.querySelectorAll('a[href="influencer-register.html"]').forEach(function(a){ a.href = MadaAuth.registerUrl(returnPath); });
+    document.querySelectorAll('a[href="business-register.html"]').forEach(function(a){ a.href = "business-register.html?return=" + encodeURIComponent(returnPath); });
+  }
+  function roleForReturn(path){
+    var page = (path||"").split("?")[0].split("#")[0];
+    if(R.BUSINESS_PROTECTED.indexOf(page) > -1) return "business";
+    if(R.INFLUENCER_PROTECTED.indexOf(page) > -1) return "influencer";
+    return null;
+  }
+  document.getElementById("mada-login-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var contactEl = document.getElementById("mada-login-contact");
+    var passEl = document.getElementById("mada-login-password");
+    var contact = (contactEl.value||"").trim();
+    var hasPass = !!passEl.value;
+    passEl.value = ""; // never keep the password in memory or storage
+    if(!contact || !hasPass){ MadaUI.toast("الرجاء تعبئة البيانات","warning"); (contact?passEl:contactEl).focus(); return; }
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact), phoneOk = /^\+?[\d\s-]{7,15}$/.test(contact);
+    if(!emailOk && !phoneOk){ MadaUI.toast("أدخل بريدًا إلكترونيًا أو رقم جوال صحيحًا","warning"); contactEl.focus(); return; }
+    // No backend: resume this browser's last registration when roles match, otherwise use the demo account.
+    var legacy = null, lastUid = null;
+    try{ legacy = localStorage.getItem("mada_user_role"); lastUid = localStorage.getItem("mada_last_uid"); }catch(x){}
+    var role = roleForReturn(returnPath) || MadaSession.normalizeRole(legacy) || "influencer";
+    if(role !== "business" && role !== "influencer") role = "influencer";
+    var uid = role === "business" ? "biz_luna" : "inf_sara";
+    if(lastUid && ((role === "business" && lastUid.indexOf("biz_") === 0) || (role === "influencer" && lastUid.indexOf("inf_") === 0))) uid = lastUid;
+    MadaDB.getUserProfile(uid).then(function(profile){
+      MadaSession.set({ role: role, name: profile ? profile.name : null, uid: uid });
+      MadaUI.toast("تم تسجيل الدخول بنجاح","success");
+      setTimeout(function(){ location.href = returnPath || MadaAuth.homeFor(role); }, 400);
+    });
+  });
+})();
+</script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>

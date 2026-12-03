@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إعدادات الأعمال | The O</title>
+<meta name="description" content="The O — منصة تربط صنّاع المحتوى بالأنشطة في سلطنة عُمان.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF5A1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link href="style.css" rel="stylesheet"/>
+<link href="ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+</head>
+<body data-role="business">
+<div class="dashboard">
+<aside class="sidebar">
+<a class="brand" href="business-dashboard.html">
+<span class="mark the-o-sidebar-mark"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#F6EFE5" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#FF5A1F"/></svg></span>
+<span>
+<strong>
+       The O للأعمال
+      </strong>
+<small>
+       BUSINESS
+      </small>
+</span>
+</a>
+<nav class="sidenav">
+<a class="" href="business-dashboard.html">
+      لوحة التحكم
+     </a>
+<a class="" href="create-offer.html">
+      إنشاء عرض
+     </a>
+<a class="" href="business-my-offers.html">
+      تجاربي
+     </a>
+<a class="" href="applicants.html">
+      الطلبات
+     </a>
+<a class="" href="business-analytics.html">
+      التحليلات
+     </a>
+<a class="" href="business-calendar.html">
+      التقويم
+     </a>
+<a class="" href="business-notifications.html">
+      الإشعارات
+     </a>
+<a class="" href="business-plans.html">
+      الباقات
+     </a>
+<a class="" href="business-onboarding.html">
+      دليل البدء
+     </a>
+<a class="active" href="business-settings.html">
+      الإعدادات
+     </a>
+</nav>
+<div class="sidebottom">
+<div class="userchip">
+<strong>
+       حساب تجريبي
+      </strong>
+<br/>
+<small>
+       business
+      </small>
+</div>
+<a class="btn light full" href="index.html" data-logout="1">
+      تسجيل الخروج
+     </a>
+</div>
+</aside>
+<div class="main">
+<header class="dashtop">
+<div>
+<strong>
+       الإعدادات
+      </strong>
+<div class="muted" style="font-size:11px">
+       البيانات والتوثيق
+      </div>
+</div>
+<div class="row">
+<a class="btn light" href="search.html">
+       بحث
+      </a>
+<a class="btn light" href="business-notifications.html">
+       إشعارات
+      </a>
+</div>
+</header>
+<main class="content">
+<div class="grid cols2">
+<form class="panel form" id="bsForm" novalidate>
+<h2>بيانات النشاط</h2>
+<div class="field"><label for="bsName">الاسم</label><input id="bsName" maxlength="80" autocomplete="organization"/></div>
+<div class="field"><label for="bsContact">رقم الجوال أو البريد الإلكتروني</label><input id="bsContact" dir="auto"/></div>
+<div class="field"><label for="bsDesc">نبذة عن النشاط</label><textarea id="bsDesc" rows="3" maxlength="400"></textarea></div>
+<div class="field"><label for="bsInstagram">حساب إنستغرام</label><input id="bsInstagram" dir="ltr" placeholder="@business"/></div>
+<button class="btn violet" type="submit">حفظ</button>
+</form>
+<div class="panel">
+<span class="badge gray" id="bsVerifBadge" data-i18n-skip>—</span>
+<h2>توثيق النشاط</h2>
+<p class="muted" id="bsVerifCopy"></p>
+<button type="button" class="btn light hidden" id="bsVerifBtn">طلب التوثيق</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"/>
+<h2 style="font-size:16px">الحساب والأمان</h2>
+<p class="muted" style="font-size:12px">تغيير كلمة المرور يتطلب ربط المنصة بالخادم، وسيُفعّل لاحقًا.</p>
+<a class="btn light" href="forgot-password.html?mode=change">تغيير كلمة المرور</a>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script src="app.js">
+</script>
+<script src="mada-i18n.js">
+</script>
+<script src="mada-chatbot.js">
+</script>
+<script src="data-service.js"></script>
+<script src="ui-kit.js"></script>
+<script>
+(function(){
+  var U = MadaDB.util, uid = MadaSession.currentBusinessUid(), $ = function(id){ return document.getElementById(id); };
+  var COPY = {
+    unverified: "حسابك غير موثّق بعد. شارة «موثّق» لا تظهر إلا بعد مراجعة بيانات النشاط من فريق المنصة.",
+    pending_review: "طلب التوثيق قيد المراجعة. سنعلمك عند انتهاء المراجعة.",
+    verified: "تمت مراجعة بيانات نشاطك، وتظهر شارة «موثّق» على تجاربك.",
+    rejected: "لم يتم قبول طلب التوثيق. حدّث بيانات النشاط ثم أعد الطلب."
+  };
+  var profile = {};
+  function paint(){
+    var v = U.verificationInfo(profile.verificationStatus);
+    $("bsVerifBadge").textContent = v.label; $("bsVerifBadge").className = "badge " + v.color;
+    $("bsVerifCopy").textContent = COPY[v.key];
+    $("bsVerifBtn").classList.toggle("hidden", !(v.key === "unverified" || v.key === "rejected"));
+  }
+  function load(){
+    MadaDB.getUserProfile(uid).then(function(p){
+      profile = p || {};
+      $("bsName").value = profile.name || ""; $("bsContact").value = profile.contact || profile.phone || "";
+      $("bsDesc").value = profile.description || ""; $("bsInstagram").value = profile.instagram || "";
+      paint();
+    });
+  }
+  $("bsForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("bsName").value.trim();
+    if(!name){ MadaUI.toast("الرجاء كتابة اسم النشاط","warning"); return; }
+    var patch = { name:name, contact:$("bsContact").value.trim(), description:$("bsDesc").value.trim(), instagram:$("bsInstagram").value.trim() };
+    if(name !== profile.name) patch.nameEn = "";
+    MadaDB.updateUserProfile(uid, patch).then(function(){ var s = MadaSession.get(); if(s.role==="business"){ s.name = name; MadaSession.set(s); } MadaUI.toast("تم الحفظ","success"); load(); });
+  });
+  $("bsVerifBtn").addEventListener("click", function(){
+    MadaUI.confirm({ title:"طلب التوثيق", body:"سيتم إرسال بيانات النشاط للمراجعة (محاكاة — المراجعة الفعلية تتطلب الخادم ولوحة الإدارة).", confirmLabel:"إرسال الطلب" }).then(function(ok){
+      if(!ok) return;
+      MadaDB.updateUserProfile(uid, { verificationStatus:"pending_review", verificationRequestedAt:new Date().toISOString() }).then(function(){ MadaUI.toast("تم إرسال طلب التوثيق","success"); load(); });
+    });
+  });
+  document.addEventListener("mada-language-change", paint);
+  load();
+})();
+</script>
+<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+</html>
