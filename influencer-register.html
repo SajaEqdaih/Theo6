@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FF5A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
-<link href="style.css" rel="stylesheet"/>
-<link href="ui-kit.css" rel="stylesheet"/>
-<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+<link href="assets/css/style.css" rel="stylesheet"/>
+<link href="assets/css/ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="assets/images/the-o-icon.svg"/>
 </head>
 <body data-role="influencer">
 <div class="auth">
@@ -90,6 +90,12 @@
 <input id="mada-contact" autocomplete="email" placeholder="+968 أو name@email.com" required=""/>
 </div>
 <div class="field">
+<label for="mada-password">
+       كلمة المرور
+      </label>
+<input id="mada-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required=""/>
+</div>
+<div class="field">
 <label for="mada-governorate">
        المحافظة
       </label>
@@ -154,35 +160,48 @@
 </form>
 </div>
 </div>
-<script src="app.js">
+<script src="assets/js/app.js">
 </script>
-<script src="mada-i18n.js">
+<script src="assets/js/mada-i18n.js">
 </script>
-<script src="mada-chatbot.js">
+<script src="assets/js/mada-chatbot.js">
 </script>
-<script src="data-service.js"></script>
-<script src="ui-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/data-service.js"></script>
+<script src="assets/js/ui-kit.js"></script>
 <script>
-/* FRONT-END SIMULATION: creates a local demo profile only — no real account or verification. */
 (function(){
   var returnPath = MadaAuth.safeReturn(new URLSearchParams(location.search).get("return"));
   if(returnPath) document.getElementById("mada-login-link").href = MadaAuth.loginUrl(returnPath);
+  var busy = false;
   document.getElementById("mada-register-form").addEventListener("submit", function(e){
     e.preventDefault();
+    if(busy) return;
     var n = document.getElementById("mada-name").value.trim();
     var contact = document.getElementById("mada-contact").value.trim();
     var gov = document.getElementById("mada-governorate").value;
+    var pass = document.getElementById("mada-password").value;
     if(!n){ MadaUI.toast("الرجاء كتابة الاسم","warning"); document.getElementById("mada-name").focus(); return; }
-    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact), phoneOk = /^\+?[\d\s-]{7,15}$/.test(contact);
-    if(!emailOk && !phoneOk){ MadaUI.toast("أدخل بريدًا إلكترونيًا أو رقم جوال صحيحًا","warning"); document.getElementById("mada-contact").focus(); return; }
-    var uid = "inf_" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-    MadaDB.updateUserProfile(uid, { role:"influencer", name:n, contact:contact, governorate:gov, city:gov, followers:0, instagram:"", tiktok:"", interests:[], verificationStatus:"unverified", profileCompletion:30, createdAt:new Date().toISOString() }).then(function(){
-      MadaSession.set({ role:"influencer", name:n, uid:uid });
-      MadaUI.toast("تم يا "+n+" 👌 حسابك جاهز");
-      setTimeout(function(){ location.href = returnPath || ("creator-welcome.html?name="+encodeURIComponent(n)); }, 450);
-    });
+    if(MadaDB.auth.isPhone(contact)){ MadaUI.toast("التسجيل متاح حاليًا عبر البريد الإلكتروني","warning"); document.getElementById("mada-contact").focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){ MadaUI.toast("أدخل بريدًا إلكترونيًا صحيحًا","warning"); document.getElementById("mada-contact").focus(); return; }
+    if(!MadaAuthApi.strongPassword(pass)){ MadaUI.toast("كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف ورقم","warning"); document.getElementById("mada-password").focus(); return; }
+    busy = true;
+    MadaDB.auth.signUp({ role:"influencer", name:n, email:contact, contact:contact, password:pass, governorate:gov, city:gov }).then(function(r){
+      document.getElementById("mada-password").value = "";
+      if(r.needsConfirmation){
+        MadaUI.toast("تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول","success");
+        setTimeout(function(){ location.href = MadaAuth.loginUrl(returnPath || ""); }, 1800);
+        return;
+      }
+      return MadaAuthApi.refreshProfile().then(function(){ return MadaDB.favorites.hydrate(); }).then(function(){
+        MadaUI.toast("تم يا "+n+" 👌 حسابك جاهز");
+        setTimeout(function(){ location.href = returnPath || ("creator-welcome.html?name="+encodeURIComponent(n)); }, 450);
+      });
+    }).catch(function(err){ busy = false; MadaUI.toast(MadaAuthApi.errorMessage(err), "error"); });
   });
 })();
 </script>
-<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
 </html>

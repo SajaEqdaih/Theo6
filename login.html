@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FF5A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
-<link href="style.css" rel="stylesheet"/>
-<link href="ui-kit.css" rel="stylesheet"/>
-<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+<link href="assets/css/style.css" rel="stylesheet"/>
+<link href="assets/css/ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="assets/images/the-o-icon.svg"/>
 </head>
 <body data-role="guest">
 <div class="auth">
@@ -117,23 +117,25 @@
 </div>
 </div>
 
-<script src="app.js">
+<script src="assets/js/app.js">
 </script>
-<script src="mada-i18n.js">
+<script src="assets/js/mada-i18n.js">
 </script>
-<script src="mada-chatbot.js">
+<script src="assets/js/mada-chatbot.js">
 </script>
-<script src="data-service.js"></script>
-<script src="ui-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/data-service.js"></script>
+<script src="assets/js/ui-kit.js"></script>
 <script>
-/* FRONT-END SIMULATION: there is no backend, so no password is checked or stored.
-   The password value is discarded immediately. Real authentication must replace this. */
 (function(){
   var params = new URLSearchParams(location.search);
   var returnPath = MadaAuth.safeReturn(params.get("return"));
   var R = window.MadaRoutes || {BUSINESS_PROTECTED:[],INFLUENCER_PROTECTED:[]};
   var copy = document.getElementById("mada-login-copy");
   if(params.get("reason")==="role") copy.textContent = "هذه الصفحة مخصّصة لنوع حساب آخر. سجّل الدخول بالحساب المناسب للمتابعة.";
+  else if(params.get("reason")==="suspended") copy.textContent = "تم تعليق هذا الحساب";
   else if(returnPath) copy.textContent = "سجّل الدخول للمتابعة إلى الصفحة التي طلبتها.";
   // keep the return target when switching to sign-up
   if(returnPath){
@@ -146,30 +148,37 @@
     if(R.INFLUENCER_PROTECTED.indexOf(page) > -1) return "influencer";
     return null;
   }
+  // Landing from the e-mail confirmation link: supabase-js signs the user in from the URL hash.
+  if(/access_token=/.test(location.hash)){
+    var t0 = Date.now();
+    (function wait(){ MadaAuthApi.refreshProfile().then(function(p){ if(p){ location.replace(returnPath || MadaAuth.homeFor(p.role)); } else if(Date.now()-t0 < 4000){ setTimeout(wait, 400); } }); })();
+  }
+  var busy = false;
   document.getElementById("mada-login-form").addEventListener("submit", function(e){
     e.preventDefault();
+    if(busy) return;
     var contactEl = document.getElementById("mada-login-contact");
     var passEl = document.getElementById("mada-login-password");
     var contact = (contactEl.value||"").trim();
-    var hasPass = !!passEl.value;
-    passEl.value = ""; // never keep the password in memory or storage
-    if(!contact || !hasPass){ MadaUI.toast("الرجاء تعبئة البيانات","warning"); (contact?passEl:contactEl).focus(); return; }
-    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact), phoneOk = /^\+?[\d\s-]{7,15}$/.test(contact);
-    if(!emailOk && !phoneOk){ MadaUI.toast("أدخل بريدًا إلكترونيًا أو رقم جوال صحيحًا","warning"); contactEl.focus(); return; }
-    // No backend: resume this browser's last registration when roles match, otherwise use the demo account.
-    var legacy = null, lastUid = null;
-    try{ legacy = localStorage.getItem("mada_user_role"); lastUid = localStorage.getItem("mada_last_uid"); }catch(x){}
-    var role = roleForReturn(returnPath) || MadaSession.normalizeRole(legacy) || "influencer";
-    if(role !== "business" && role !== "influencer") role = "influencer";
-    var uid = role === "business" ? "biz_luna" : "inf_sara";
-    if(lastUid && ((role === "business" && lastUid.indexOf("biz_") === 0) || (role === "influencer" && lastUid.indexOf("inf_") === 0))) uid = lastUid;
-    MadaDB.getUserProfile(uid).then(function(profile){
-      MadaSession.set({ role: role, name: profile ? profile.name : null, uid: uid });
+    var pass = passEl.value;
+    if(!contact || !pass){ MadaUI.toast("الرجاء تعبئة البيانات","warning"); (contact?passEl:contactEl).focus(); return; }
+    if(MadaDB.auth.isPhone(contact)){ MadaUI.toast("تسجيل الدخول متاح حاليًا عبر البريد الإلكتروني","warning"); contactEl.focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){ MadaUI.toast("أدخل بريدًا إلكترونيًا صحيحًا","warning"); contactEl.focus(); return; }
+    busy = true;
+    MadaDB.auth.signIn(contact, pass).then(function(profile){
+      passEl.value = "";
+      if(!profile){ throw Object.assign(new Error("no profile"), {code:"NO_PROFILE"}); }
+      if(profile.isSuspended){ return MadaDB.auth.signOut().then(function(){ MadaSession.clearCache(); throw Object.assign(new Error("suspended"), {code:"SUSPENDED"}); }); }
+      var want = roleForReturn(returnPath);
+      var target = (want && want === profile.role) ? returnPath : (returnPath && !want ? returnPath : MadaAuth.homeFor(profile.role));
       MadaUI.toast("تم تسجيل الدخول بنجاح","success");
-      setTimeout(function(){ location.href = returnPath || MadaAuth.homeFor(role); }, 400);
+      setTimeout(function(){ location.href = target; }, 400);
+    }).catch(function(err){
+      busy = false;
+      MadaUI.toast(MadaAuthApi.errorMessage(err), "error");
     });
   });
 })();
 </script>
-<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
 </html>

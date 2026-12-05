@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FF5A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
-<link href="style.css" rel="stylesheet"/>
-<link href="ui-kit.css" rel="stylesheet"/>
-<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+<link href="assets/css/style.css" rel="stylesheet"/>
+<link href="assets/css/ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="assets/images/the-o-icon.svg"/>
 </head>
 <body data-role="business">
 <div class="dashboard">
@@ -107,24 +107,32 @@
 <span class="badge gray" id="bsVerifBadge" data-i18n-skip>—</span>
 <h2>توثيق النشاط</h2>
 <p class="muted" id="bsVerifCopy"></p>
+<div class="field hidden" id="bsVerifDocsWrap">
+<label for="bsVerifDocs">مستندات التوثيق (السجل التجاري أو ما يثبت النشاط)</label>
+<input id="bsVerifDocs" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"/>
+<small class="muted">صور أو PDF — حتى 10 ميجابايت للملف، وتُحفظ بشكل خاص ولا تظهر للعامة.</small>
+</div>
 <button type="button" class="btn light hidden" id="bsVerifBtn">طلب التوثيق</button>
 <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"/>
 <h2 style="font-size:16px">الحساب والأمان</h2>
-<p class="muted" style="font-size:12px">تغيير كلمة المرور يتطلب ربط المنصة بالخادم، وسيُفعّل لاحقًا.</p>
+<p class="muted" style="font-size:12px">يمكنك تغيير كلمة المرور في أي وقت.</p>
 <a class="btn light" href="forgot-password.html?mode=change">تغيير كلمة المرور</a>
 </div>
 </div>
 </main>
 </div>
 </div>
-<script src="app.js">
+<script src="assets/js/app.js">
 </script>
-<script src="mada-i18n.js">
+<script src="assets/js/mada-i18n.js">
 </script>
-<script src="mada-chatbot.js">
+<script src="assets/js/mada-chatbot.js">
 </script>
-<script src="data-service.js"></script>
-<script src="ui-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/data-service.js"></script>
+<script src="assets/js/ui-kit.js"></script>
 <script>
 (function(){
   var U = MadaDB.util, uid = MadaSession.currentBusinessUid(), $ = function(id){ return document.getElementById(id); };
@@ -139,7 +147,9 @@
     var v = U.verificationInfo(profile.verificationStatus);
     $("bsVerifBadge").textContent = v.label; $("bsVerifBadge").className = "badge " + v.color;
     $("bsVerifCopy").textContent = COPY[v.key];
-    $("bsVerifBtn").classList.toggle("hidden", !(v.key === "unverified" || v.key === "rejected"));
+    var canAsk = (v.key === "unverified" || v.key === "rejected");
+    $("bsVerifBtn").classList.toggle("hidden", !canAsk);
+    $("bsVerifDocsWrap").classList.toggle("hidden", !canAsk);
   }
   function load(){
     MadaDB.getUserProfile(uid).then(function(p){
@@ -158,14 +168,19 @@
     MadaDB.updateUserProfile(uid, patch).then(function(){ var s = MadaSession.get(); if(s.role==="business"){ s.name = name; MadaSession.set(s); } MadaUI.toast("تم الحفظ","success"); load(); });
   });
   $("bsVerifBtn").addEventListener("click", function(){
-    MadaUI.confirm({ title:"طلب التوثيق", body:"سيتم إرسال بيانات النشاط للمراجعة (محاكاة — المراجعة الفعلية تتطلب الخادم ولوحة الإدارة).", confirmLabel:"إرسال الطلب" }).then(function(ok){
+    var files = Array.prototype.slice.call($("bsVerifDocs").files || []);
+    if(!files.length){ MadaUI.toast("أرفق مستندًا واحدًا على الأقل للتوثيق","warning"); return; }
+    MadaUI.confirm({ title:"طلب التوثيق", body:"سيتم إرسال بيانات النشاط ومستنداته للمراجعة من فريق المنصة.", confirmLabel:"إرسال الطلب" }).then(function(ok){
       if(!ok) return;
-      MadaDB.updateUserProfile(uid, { verificationStatus:"pending_review", verificationRequestedAt:new Date().toISOString() }).then(function(){ MadaUI.toast("تم إرسال طلب التوثيق","success"); load(); });
+      var btn = $("bsVerifBtn"); btn.disabled = true;
+      Promise.all(files.map(function(f){ return MadaDB.verification.uploadDocument(f); })).then(function(paths){
+        return MadaDB.verification.request(paths, "");
+      }).then(function(){ MadaUI.toast("تم إرسال طلب التوثيق","success"); $("bsVerifDocs").value = ""; return MadaDB.updateUserProfile(uid, {}); }).then(load).catch(function(err){ MadaUI.toast(MadaAuthApi.errorMessage(err),"error"); }).then(function(){ btn.disabled = false; });
     });
   });
   document.addEventListener("mada-language-change", paint);
   load();
 })();
 </script>
-<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
 </html>

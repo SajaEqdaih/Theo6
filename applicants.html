@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FF5A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
-<link href="style.css" rel="stylesheet"/>
-<link href="ui-kit.css" rel="stylesheet"/>
-<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+<link href="assets/css/style.css" rel="stylesheet"/>
+<link href="assets/css/ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="assets/images/the-o-icon.svg"/>
 </head>
 <body data-role="business">
 <div class="dashboard">
@@ -119,14 +119,18 @@
 </main>
 </div>
 </div>
-<script src="app.js">
+<script src="assets/js/app.js">
 </script>
-<script src="mada-i18n.js">
+<script src="assets/js/mada-i18n.js">
 </script>
-<script src="mada-chatbot.js">
+<script src="assets/js/mada-chatbot.js">
 </script>
-<script src="data-service.js"></script>
-<script src="ui-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/data-service.js"></script>
+<script src="assets/js/ui-kit.js"></script>
+<script src="assets/js/theo-disputes.js"></script>
 <script>
 (function(){
   var body = document.getElementById("applicantsBody");
@@ -153,6 +157,7 @@
     } else {
       actions = '<span class="muted" style="font-size:11px">—</span>';
     }
+    if(U.OCCUPYING.indexOf(a.status) > -1 || a.status === "cancelled"){ actions += '<button type="button" class="btn light" data-report-app="'+esc(a.applicationId)+'">الإبلاغ عن مشكلة</button>'; }
     var ref = a.bookingRef && U.OCCUPYING.indexOf(a.status) > -1
       ? '<br><span class="theo-booking-ref"><code data-i18n-skip>'+esc(a.bookingRef)+'</code><button type="button" class="btn light theo-copy-btn" data-copy="'+esc(a.bookingRef)+'">نسخ</button></span>' : "";
     var handles = [a.instagram && ("IG " + a.instagram), a.tiktok && ("TikTok " + a.tiktok)].filter(Boolean).join(" · ") || a.influencerHandle || "—";
@@ -209,7 +214,7 @@
     if(!btn) return;
     var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
     if(act === "accept"){
-      MadaUI.confirm({ title: "قبول المتقدم", body: "سيتم إشعار صانع المحتوى بقبول طلبه وحجز مقعد له وإنشاء رقم حجز تجريبي.", confirmLabel: "قبول" }).then(function(ok){
+      MadaUI.confirm({ title: "قبول المتقدم", body: "سيتم إشعار صانع المحتوى بقبول طلبه وحجز مقعد له وإنشاء رقم حجز.", confirmLabel: "قبول" }).then(function(ok){
         if(!ok) return;
         MadaDB.updateApplicationStatus(id, "accepted").then(function(){ MadaUI.toast("تم قبول المتقدم", "success"); loadApplicants(select.value); }, fullError);
       });
@@ -250,5 +255,5 @@
   loadOffers();
 })();
 </script>
-<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
 </html>

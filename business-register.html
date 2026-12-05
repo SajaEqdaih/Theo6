@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FF5A1F">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
-<link href="style.css" rel="stylesheet"/>
-<link href="ui-kit.css" rel="stylesheet"/>
-<link rel="icon" type="image/svg+xml" href="the-o-icon.svg"/>
+<link href="assets/css/style.css" rel="stylesheet"/>
+<link href="assets/css/ui-kit.css" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="assets/images/the-o-icon.svg"/>
 </head>
 <body data-role="business">
 <div class="auth">
@@ -134,6 +134,12 @@
       </label>
 <input id="mada-contact" autocomplete="email" placeholder="+968 أو hello@business.com" required=""/>
 </div>
+<div class="field">
+<label for="mada-password">
+       كلمة المرور
+      </label>
+<input id="mada-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required=""/>
+</div>
 <button class="btn violet full">
       متابعة
      </button>
@@ -155,37 +161,47 @@
 </form>
 </div>
 </div>
-<script src="app.js">
+<script src="assets/js/app.js">
 </script>
-<script src="mada-i18n.js">
+<script src="assets/js/mada-i18n.js">
 </script>
-<script src="mada-chatbot.js">
+<script src="assets/js/mada-chatbot.js">
 </script>
 
-<script src="data-service.js"></script>
-<script src="ui-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/data-service.js"></script>
+<script src="assets/js/ui-kit.js"></script>
 <script>
-/* FRONT-END SIMULATION: creates a local business profile (verification status: unverified). */
+var __busy=false;
 document.getElementById('mada-register-form').addEventListener('submit',function(e){
  e.preventDefault();
+ if(__busy) return;
  var n=document.getElementById('mada-name').value.trim();
  var category=document.getElementById('mada-category').value;
  var governorate=document.getElementById('mada-governorate').value;
  var contact=document.getElementById('mada-contact').value.trim();
+ var pass=document.getElementById('mada-password').value;
  if(!n || !contact){ MadaUI.toast('الرجاء تعبئة اسم النشاط وطريقة التواصل','warning'); return; }
- var emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact), phoneOk=/^\+?[\d\s-]{7,15}$/.test(contact);
- if(!emailOk && !phoneOk){ MadaUI.toast('أدخل بريدًا إلكترونيًا أو رقم جوال صحيحًا','warning'); document.getElementById('mada-contact').focus(); return; }
- var uid='biz_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ if(MadaDB.auth.isPhone(contact)){ MadaUI.toast('التسجيل متاح حاليًا عبر البريد الإلكتروني','warning'); document.getElementById('mada-contact').focus(); return; }
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){ MadaUI.toast('أدخل بريدًا إلكترونيًا صحيحًا','warning'); document.getElementById('mada-contact').focus(); return; }
+ if(!MadaAuthApi.strongPassword(pass)){ MadaUI.toast('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف ورقم','warning'); document.getElementById('mada-password').focus(); return; }
  var returnPath=MadaAuth.safeReturn(new URLSearchParams(location.search).get('return'));
- MadaDB.updateUserProfile(uid,{
-   role:'business', name:n, category:category, governorate:governorate, city:governorate, contact:contact,
-   verificationStatus:'unverified', onboardingStatus:'pending_first_offer', createdAt:new Date().toISOString()
- }).then(function(){
-   MadaSession.set({ role:'business', name:n, uid:uid });
-   MadaUI.toast('تم إنشاء حساب النشاط بنجاح','success');
-   setTimeout(function(){ location.href = (returnPath && (window.MadaRoutes.BUSINESS_PROTECTED.indexOf(returnPath.split('?')[0])>-1)) ? returnPath : 'business-onboarding.html'; },350);
- });
+ __busy=true;
+ MadaDB.auth.signUp({ role:'business', name:n, email:contact, contact:contact, password:pass, category:category, governorate:governorate, city:governorate }).then(function(r){
+   document.getElementById('mada-password').value='';
+   if(r.needsConfirmation){
+     MadaUI.toast('تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول','success');
+     setTimeout(function(){ location.href = MadaAuth.loginUrl(returnPath||''); },1800);
+     return;
+   }
+   return MadaAuthApi.refreshProfile().then(function(){
+     MadaUI.toast('تم إنشاء حساب النشاط بنجاح','success');
+     setTimeout(function(){ location.href = (returnPath && (window.MadaRoutes.BUSINESS_PROTECTED.indexOf(returnPath.split('?')[0])>-1)) ? returnPath : 'business-onboarding.html'; },350);
+   });
+ }).catch(function(err){ __busy=false; MadaUI.toast(MadaAuthApi.errorMessage(err),'error'); });
 });
 </script>
-<script src="mada-experience.js"></script><script src="mada-mobile-ui.js"></script></body>
+<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
 </html>
