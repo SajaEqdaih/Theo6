@@ -1,4 +1,4 @@
-ٍ/**
+/**
  * The O — Supabase configuration  ← THE ONLY PLACE TO PASTE YOUR PROJECT KEYS
  * ------------------------------------------------------------
  *  url             Project URL      (Supabase dashboard → Project Settings → API)
