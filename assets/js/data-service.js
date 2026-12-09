@@ -26,8 +26,8 @@
 (function (global) {
   "use strict";
 
-  var FAV_KEY = "mada_saved_offers";        // guest favourites + instant-paint mirror of the signed-in user's list
-  var FAV_UID_KEY = "mada_saved_offers_uid";
+  var FAV_KEY = "theo_saved_offers";        // guest favourites + instant-paint mirror of the signed-in user's list
+  var FAV_UID_KEY = "theo_saved_offers_uid";
 
   // ---------------------------------------------------------------
   // Reference data
@@ -111,7 +111,7 @@
 
   function lang() {
     try {
-      var l = (global.MadaI18n && global.MadaI18n.lang && global.MadaI18n.lang()) || localStorage.getItem("mada_site_lang") || document.documentElement.lang || "ar";
+      var l = (global.TheoI18n && global.TheoI18n.lang && global.TheoI18n.lang()) || localStorage.getItem("theo_site_lang") || document.documentElement.lang || "ar";
       return String(l).indexOf("en") === 0 ? "en" : "ar";
     } catch (e) { return "ar"; }
   }
@@ -146,21 +146,37 @@
   }
   function formatDate(iso, l) {
     if (!iso) return "";
-    var d = new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso);
-    if (isNaN(d)) return "";
-    try {
-      return d.toLocaleDateString((l || lang()) === "en" ? "en-GB" : "ar-OM-u-nu-latn", { day: "numeric", month: "long", year: "numeric" });
-    } catch (e) { return iso; }
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+    if (!m) return "";
+    return m[3] + "/" + m[2] + "/" + m[1];          // always dd/mm/yyyy (Latin digits) in both languages
+  }
+  // "dd/mm/yyyy" → "yyyy-mm-dd" (PostgreSQL date). Returns null unless it is a REAL calendar date.
+  function parseDmy(s) {
+    var m = /^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})\s*$/.exec(String(s || ""));
+    if (!m) return null;
+    var d = +m[1], mo = +m[2], y = +m[3];
+    var dt = new Date(y, mo - 1, d, 12, 0, 0);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return y + "-" + pad(mo) + "-" + pad(d);
+  }
+  // "hh:mm AM/PM" (also ص/م) → "HH:MM" 24h for storage. Returns null when invalid.
+  function parseTime12(s) {
+    var m = /^\s*(\d{1,2})\s*:\s*(\d{2})\s*(AM|PM|am|pm|ص|م)\s*$/.exec(String(s || ""));
+    if (!m) return null;
+    var h = +m[1], mi = +m[2];
+    if (h < 1 || h > 12 || mi > 59) return null;
+    var pm = /^(PM|pm|م)$/.test(m[3]);
+    if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0;
+    return pad(h) + ":" + pad(mi);
   }
   function formatTime(hhmm, l) {
     if (!hhmm) return "";
     var parts = String(hhmm).split(":");
     var h = parseInt(parts[0], 10), m = parts[1] || "00";
     if (isNaN(h)) return "";
-    var en = (l || lang()) === "en";
-    var suffix = h >= 12 ? (en ? "PM" : "مساءً") : (en ? "AM" : "صباحًا");
+    var suffix = h >= 12 ? "PM" : "AM";                // 12-hour clock with AM/PM in both languages
     var h12 = h % 12 || 12;
-    return h12 + ":" + m + " " + suffix;
+    return pad(h12) + ":" + m + " " + suffix;
   }
   function formatFollowers(n) {
     n = Number(n) || 0;
@@ -240,20 +256,22 @@
   //  * "Saved" feedback is shown by callers only after the awaited Supabase call returned without error.
   // ---------------------------------------------------------------
   var Q_KEY = "theo_sync_queue_v1";
+  // An UPDATE that matched no row (RLS filtered it / wrong id) is a failure — never reported as saved.
+  function mustMatch(rows) { if (!rows || !rows.length) { var e = new Error("Not found or not allowed"); e.code = "FORBIDDEN"; throw e; } return rows; }
   var EXEC = {
     "offer.create": function (p) {
       return run(client().from("offers").select("id").eq("id", p.row.id).maybeSingle()).then(function (ex) {
         return ex ? ex : run(client().from("offers").upsert(p.row, { onConflict: "id", ignoreDuplicates: true }));
       });
     },
-    "offer.update": function (p) { return run(client().from("offers").update(p.row).eq("id", p.id).select("id")); },
+    "offer.update": function (p) { return run(client().from("offers").update(p.row).eq("id", p.id).select("id")).then(function (r) { return mustMatch(r); }); },
     "fav.set": function (p) {
       return p.on
         ? run(client().from("favorites").upsert({ user_id: p.uid, offer_id: p.offer_id }, { onConflict: "user_id,offer_id", ignoreDuplicates: true }))
         : run(client().from("favorites").delete().eq("user_id", p.uid).eq("offer_id", p.offer_id));
     },
     "notif.read": function (p) { return run(client().from("notifications").update({ read: true }).eq("id", p.id).select("id")); },
-    "profile.update": function (p) { return run(client().from("profiles").update(p.row).eq("id", p.uid).select("id")); }
+    "profile.update": function (p) { return run(client().from("profiles").update(p.row).eq("id", p.uid).select("id")).then(function (r) { return mustMatch(r); }); }
   };
   function qRead() { try { var q = JSON.parse(localStorage.getItem(Q_KEY) || "[]"); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
   function qWrite(q) { try { localStorage.setItem(Q_KEY, JSON.stringify(q)); } catch (e) {} paintPill(); }
@@ -290,7 +308,7 @@
       var e = q[idx];
       return Promise.resolve().then(function () { return EXEC[e.t] ? EXEC[e.t](e.p) : null; }).then(function () {
         var cur = qRead().filter(function (x) { return x.id !== e.id; }); qWrite(cur); synced++;
-        if (e.t === "offer.create") { try { if (localStorage.getItem("mada_offer_idem") === e.p.row.id) { localStorage.removeItem("mada_offer_idem"); localStorage.removeItem("mada_draft_offer"); } } catch (x) {} }
+        if (e.t === "offer.create") { try { if (localStorage.getItem("theo_offer_idem") === e.p.row.id) { localStorage.removeItem("theo_offer_idem"); localStorage.removeItem("theo_draft_offer"); } } catch (x) {} }
         return step();
       }, function (err) {
         if (isNetErr(err)) throw err;                       // still offline → keep the queue, retry later
@@ -307,7 +325,7 @@
     });
   }
   // Small, unobtrusive status pill. Hidden while online with nothing pending.
-  function pillLang() { try { return (localStorage.getItem("mada_site_lang") === "en") ? "en" : "ar"; } catch (e) { return "ar"; } }
+  function pillLang() { try { return (localStorage.getItem("theo_site_lang") === "en") ? "en" : "ar"; } catch (e) { return "ar"; } }
   function paintPill() {
     if (typeof document === "undefined" || !document.body) return;
     var uid = currentUid(), n = qRead().filter(function (x) { return !uid || x.u === uid; }).length;
@@ -339,10 +357,10 @@
   // Session helpers (the browser session itself is owned by supabase-js)
   // ---------------------------------------------------------------
   function readSession() {
-    try { var raw = localStorage.getItem("mada_user_session"); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    try { var raw = localStorage.getItem("theo_user_session"); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   function currentUid() {
-    if (global.MadaSession) { var s = global.MadaSession.get(); if (s && s.uid) return s.uid; }
+    if (global.TheoSession) { var s = global.TheoSession.get(); if (s && s.uid) return s.uid; }
     var c = readSession();
     return (c && c.uid) || null;
   }
@@ -620,7 +638,7 @@
     return chain.then(function () { refreshSessionCache(); return true; });
   }
   function refreshSessionCache() {
-    if (global.MadaAuthApi && global.MadaAuthApi.refreshProfile) return global.MadaAuthApi.refreshProfile();
+    if (global.TheoAuthApi && global.TheoAuthApi.refreshProfile) return global.TheoAuthApi.refreshProfile();
     return Promise.resolve(null);
   }
 
@@ -682,7 +700,7 @@
       list = (owner && me && owner !== me) ? [] : readLocal();   // never show another user's list
       return list;
     }
-    function emit() { writeLocal(list); try { document.dispatchEvent(new CustomEvent("mada-favorites-change", { detail: { list: list.slice() } })); } catch (e) {} }
+    function emit() { writeLocal(list); try { document.dispatchEvent(new CustomEvent("theo-favorites-change", { detail: { list: list.slice() } })); } catch (e) {} }
     function canonical(id) {
       if (id == null || id === "") return null;
       var s = String(id);
@@ -752,7 +770,6 @@
 
   var auth = {
     available: function () { return !!client(); },
-    isPhone: function (v) { return /^\+?[\d\s-]{7,15}$/.test(String(v || "").trim()) && !/@/.test(v); },
     signUp: function (o) {
       if (!client()) return noBackend();
       var meta = { role: o.role === "business" ? "business" : "influencer", name: o.name || "", contact: o.contact || o.email || "",
@@ -766,7 +783,35 @@
       if (!client()) return noBackend();
       return client().auth.signInWithPassword({ email: email, password: password }).then(function (r) {
         if (r.error) throw authFail(r.error);
-        return global.MadaAuthApi ? global.MadaAuthApi.refreshProfile().then(function (p) { return favorites.hydrate().then(function () { return p; }); }) : null;
+        return global.TheoAuthApi ? global.TheoAuthApi.refreshProfile().then(function (p) { return favorites.hydrate().then(function () { return p; }); }) : null;
+      });
+    },
+    // ---- Staff two-factor authentication (Supabase Auth MFA, TOTP authenticator app). No custom crypto: Supabase issues and checks the codes.
+    mfaState: function () {
+      var none = { supported: false, enrolled: false, level: "aal1", factorId: null };
+      if (!client() || !client().auth || !client().auth.mfa) return Promise.resolve(none);
+      var m = client().auth.mfa;
+      return Promise.all([m.getAuthenticatorAssuranceLevel(), m.listFactors()]).then(function (r) {
+        if (r[0].error || r[1].error) return none;
+        var f = ((r[1].data && r[1].data.totp) || []).filter(function (x) { return x.status === "verified"; })[0];
+        return { supported: true, enrolled: !!f, factorId: f ? f.id : null, level: (r[0].data && r[0].data.currentLevel) || "aal1" };
+      }).catch(function () { return none; });
+    },
+    mfaEnroll: function () {
+      var m = client().auth.mfa, fail = function (e) { var x = new Error((e && e.message) || "MFA unavailable"); x.code = "MFA_UNAVAILABLE"; return x; };
+      return m.listFactors().then(function (r) {
+        if (r.error) throw fail(r.error);
+        var stale = ((r.data && r.data.all) || []).filter(function (f) { return f.factor_type === "totp" && f.status !== "verified"; });
+        return Promise.all(stale.map(function (f) { return m.unenroll({ factorId: f.id }); }));
+      }).then(function () { return m.enroll({ factorType: "totp", friendlyName: "The O admin" }); }).then(function (r) {
+        if (r.error || !r.data) throw fail(r.error);
+        return { factorId: r.data.id, qr: r.data.totp.qr_code, secret: r.data.totp.secret };
+      });
+    },
+    mfaVerify: function (factorId, code) {
+      return client().auth.mfa.challengeAndVerify({ factorId: factorId, code: String(code || "").replace(/\s/g, "") }).then(function (r) {
+        if (r.error) { var e = new Error(r.error.message || "bad code"); e.code = "MFA_BAD_CODE"; throw e; }
+        return true;
       });
     },
     signOut: function () {
@@ -797,7 +842,10 @@
   // ---------------------------------------------------------------
   // Lookups, plans, verification, disputes, storage, admin
   // ---------------------------------------------------------------
+  var _pub = {};
+  function cachedPublic(k, f) { return _pub[k] || (_pub[k] = f().catch(function (e) { delete _pub[k]; throw e; })); }
   var lookups = {
+    content: function () { return run(client().from("site_content").select("key,value_ar,value_en")); },
     cities: function () { return run(client().from("cities").select("*").eq("active", true).order("sort")); },
     categories: function () { return run(client().from("categories").select("*").eq("active", true).order("sort")); }
   };
@@ -834,7 +882,7 @@
         if (!u) { var e = new Error("Sign in required"); e.code = "AUTH_REQUIRED"; throw e; }
         if (file.size > 5 * 1024 * 1024) { var e2 = new Error("Image too large (max 5 MB)"); e2.code = "FILE_TOO_LARGE"; throw e2; }
         var ext = (String(file.name || "").split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
-        var path = u + "/" + Date.now().toString(36) + "." + ext;
+        var path = u + "/" + uuid4() + "." + ext;
         return client().storage.from("offer-images").upload(path, file, { contentType: file.type || undefined }).then(function (r) {
           if (r.error) throw dbErr(r.error);
           return client().storage.from("offer-images").getPublicUrl(path).data.publicUrl;
@@ -854,10 +902,12 @@
     subscriptions: function () { return run(client().from("subscriptions").select("*").order("created_at", { ascending: false })); },
     activateSubscription: function (id) { return rpc("admin_activate_subscription", { p_id: id }); },
     activity: function () { return run(client().from("activity_log").select("*").order("created_at", { ascending: false }).limit(200)); },
+    applications: function () { return run(client().from("applications").select("*").order("applied_at", { ascending: false }).limit(100)).then(withOffers); },
+    staffMfa: function () { return rpc("admin_staff_mfa", {}); },
     cities: function () { return run(client().from("cities").select("*").order("sort")); },
-    saveCity: function (row) { return run(client().from("cities").upsert(row).select("*")); },
+    saveCity: function (row) { return run(client().from("cities").upsert(row).select("*")).then(function (r) { if (!r || !r.length) { var e = new Error("not saved"); e.code = "FORBIDDEN"; throw e; } return r[0]; }); },
     content: function () { return run(client().from("site_content").select("*")); },
-    saveContent: function (key, ar, en) { return run(client().from("site_content").upsert({ key: key, value_ar: ar, value_en: en, updated_at: new Date().toISOString() }).select("*")); }
+    saveContent: function (key, ar, en) { return run(client().from("site_content").upsert({ key: key, value_ar: ar, value_en: en, updated_at: new Date().toISOString() }).select("*")).then(function (r) { if (!r || !r.length) { var e = new Error("not saved"); e.code = "FORBIDDEN"; throw e; } return r[0]; }); }
   };
 
   // ---------------------------------------------------------------
@@ -868,7 +918,7 @@
     return page + "?id=" + encodeURIComponent(o && o.num != null ? o.num : (o && o.offerId) || "");
   }
 
-  global.MadaDB = {
+  global.TheoDB = {
     newId: uuid4, sync: { flush: flush, pending: function () { return qRead().length; } },
     getOffers: getOffers, getOffer: getOffer, createOffer: createOffer, updateOffer: updateOffer, deleteOffer: deleteOffer,
     getApplicants: getApplicants, getApplicationsByUser: getApplicationsByUser, getApplication: getApplication,
@@ -880,12 +930,14 @@
     getBusinessStats: getBusinessStats, getPlatformStats: getPlatformStats,
     resetDb: resetDb,
     favorites: favorites,
+    publicCities: function () { return cachedPublic("cities", lookups.cities); },
+    publicContent: function () { return cachedPublic("content", lookups.content); },
     auth: auth, lookups: lookups, plans: plans, verification: verification, disputes: disputes, storage: storage, admin: admin,
     util: {
       lang: lang, pick: pick, escapeHtml: escapeHtml, safeUrl: safeUrl,
       CATEGORIES: CATEGORIES, CITIES: CITIES, STATUSES: STATUSES, OCCUPYING: OCCUPYING,
       normalizeCategory: normalizeCategory, categoryLabel: categoryLabel, placeLabel: placeLabel,
-      formatDate: formatDate, formatTime: formatTime, formatFollowers: formatFollowers, parseFollowers: parseFollowers,
+      formatDate: formatDate, formatTime: formatTime, parseDmy: parseDmy, parseTime12: parseTime12, formatFollowers: formatFollowers, parseFollowers: parseFollowers,
       isExpired: isExpired, isOpen: isOpen, seatsLeft: seatsLeft, deadlineOf: deadlineOf, offerImage: offerImage,
       statusInfo: statusInfo, offerStatusInfo: offerStatusInfo, verificationInfo: verificationInfo,
       offerUrl: offerUrl, todayIso: todayIso

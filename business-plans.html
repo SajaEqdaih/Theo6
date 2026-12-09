@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>باقات The O للأعمال | The O</title>
 <meta name="description" content="قارن باقات The O للأعمال واختر الأدوات المناسبة لنشاطك.">
-<link rel="canonical" href="https://sajaeqdaih.github.io/The_-O/business-plans.html">
+<link rel="canonical" href="https://sajaeqdaih.github.io/Theo6/business-plans.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The O">
 <meta property="og:title" content="باقات The O للأعمال | The O">
 <meta property="og:description" content="قارن باقات The O للأعمال واختر الأدوات المناسبة لنشاطك.">
-<meta property="og:image" content="https://sajaeqdaih.github.io/The_-O/assets/images/hero-oman.jpg">
+<meta property="og:image" content="https://sajaeqdaih.github.io/Theo6/assets/images/hero-oman.jpg">
 <meta property="og:locale" content="ar_OM">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
@@ -78,7 +78,7 @@
         ملف نشاط متكامل
        </span>
 <span>
-        تجربة نشطة واحدة
+        حتى 3 تجارب نشطة
        </span>
 <span>
         استقبال طلبات التعاون
@@ -172,9 +172,9 @@
 </footer>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -188,18 +188,18 @@
   links.forEach(function(a, i){
     var plan = PLAN_IDS[i]; if(!plan) return;
     a.addEventListener("click", function(e){
-      var s = MadaSession.get();
-      if(!MadaSession.isAuthenticated()){ e.preventDefault(); location.href = "business-register.html?return=" + encodeURIComponent("business-plans.html"); return; }
-      if(s.role && s.role !== "guest" && s.role !== "business"){ e.preventDefault(); MadaUI.toast("الباقات مخصّصة لحسابات الأنشطة","warning"); return; }
+      var s = TheoSession.get();
+      if(!TheoSession.isAuthenticated()){ e.preventDefault(); location.href = "business-register.html?return=" + encodeURIComponent("business-plans.html"); return; }
+      if(s.role && s.role !== "guest" && s.role !== "business"){ e.preventDefault(); TheoUI.toast("الباقات مخصّصة لحسابات الأنشطة","warning"); return; }
       e.preventDefault();
-      MadaDB.plans.subscribe(plan).then(function(sub){
-        MadaUI.toast(sub.status === "active" ? "تم تفعيل الباقة" : "تم استلام طلب الباقة وسيتم تفعيلها من فريق المنصة","success");
+      TheoDB.plans.subscribe(plan).then(function(sub){
+        TheoUI.toast(sub.status === "active" ? "تم تفعيل الباقة" : "تم استلام طلب الباقة وسيتم تفعيلها من فريق المنصة","success");
         setTimeout(function(){ location.href = "business-dashboard.html"; }, 900);
-      }).catch(function(err){ MadaUI.toast(MadaAuthApi.errorMessage(err),"error"); });
+      }).catch(function(err){ TheoUI.toast(TheoAuthApi.errorMessage(err),"error"); });
     });
   });
 })();
 </script>
 
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

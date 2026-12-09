@@ -67,33 +67,25 @@
 <main class="content">
 <div class="stats">
 <div class="stat">
-<strong>
-        64
-       </strong>
+<strong id="odBiz">…</strong>
 <p>
         نشاط موثّق
        </p>
 </div>
 <div class="stat">
-<strong>
-        138
-       </strong>
+<strong id="odDone">…</strong>
 <p>
         تعاون مكتمل
        </p>
 </div>
 <div class="stat">
-<strong>
-        27
-       </strong>
+<strong id="odActive">…</strong>
 <p>
         فرصة نشطة
        </p>
 </div>
 <div class="stat">
-<strong>
-        4
-       </strong>
+<strong id="odReview">…</strong>
 <p>
         حالات تحتاج مراجعة
        </p>
@@ -104,32 +96,13 @@
 <h2>
         يحتاج تدخلك
        </h2>
-<p>
-        4 شكاوى مفتوحة
-       </p>
-<p>
-        7 فرص بانتظار المراجعة
-       </p>
-<p>
-        3 طلبات توثيق جديدة
-       </p>
+<div id="odAttention"><p class="muted">…</p></div>
 </div>
 <div class="panel">
 <h2>
         الأكثر نشاطًا
        </h2>
-<p>
-        1. مسقط
-       </p>
-<p>
-        2. صلالة
-       </p>
-<p>
-        3. صحار
-       </p>
-<p>
-        4. نزوى
-       </p>
+<div id="odCities"><p class="muted">…</p></div>
 </div>
 </div>
 </main>
@@ -137,14 +110,47 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/ui-kit.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script>
+(function(){
+  var U = TheoDB.util, esc = U.escapeHtml, L = function(a,e){ return U.lang()==="en" ? e : a; };
+  function put(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; }
+  function load(){
+    Promise.all([ TheoDB.admin.users(), TheoDB.admin.offers(), TheoDB.admin.disputes(), TheoDB.admin.verifications(),
+      TheoDB.getPlatformStats() ]).then(function(r){
+      var users = r[0], offers = r[1], disputes = r[2], verifs = r[3], st = r[4].raw || {};
+      var today = U.todayIso();
+      put("odBiz", users.filter(function(u){ return u.role === "business" && u.verificationStatus === "verified"; }).length);
+      put("odDone", st.completed || 0);
+      put("odActive", offers.filter(function(o){ return o.status === "published" && !U.isExpired(o); }).length);
+      var openD = disputes.filter(function(d){ return ["open","in_review","escalated"].indexOf(d.status) > -1; }).length;
+      var pendV = verifs.filter(function(v){ return v.status === "pending_review" || v.status === "pending"; }).length;
+      var pendO = offers.filter(function(o){ return o.status === "pending_review" || o.status === "pending"; }).length;
+      put("odReview", openD + pendV + pendO);
+      var att = [];
+      if(openD) att.push(L(openD+" شكاوى مفتوحة", openD+" open dispute(s)"));
+      if(pendO) att.push(L(pendO+" فرص بانتظار المراجعة", pendO+" offer(s) awaiting review"));
+      if(pendV) att.push(L(pendV+" طلبات توثيق جديدة", pendV+" new verification request(s)"));
+      document.getElementById("odAttention").innerHTML = att.length ? att.map(function(t){ return '<p data-i18n-skip>'+esc(t)+'</p>'; }).join("") : '<p class="muted">'+L("لا شيء يحتاج تدخلك الآن.","Nothing needs your attention right now.")+'</p>';
+      var by = {}; offers.forEach(function(o){ if(o.city) by[o.city] = (by[o.city]||0) + 1; });
+      var top = Object.keys(by).sort(function(a,b){ return by[b]-by[a]; }).slice(0,4);
+      document.getElementById("odCities").innerHTML = top.length ? top.map(function(c,i){ return '<p data-i18n-skip>'+(i+1)+'. '+esc(U.placeLabel(c))+' · '+by[c]+'</p>'; }).join("") : '<p class="muted">'+L("لا توجد بيانات بعد.","No data yet.")+'</p>';
+    }).catch(function(){
+      ["odBiz","odDone","odActive","odReview"].forEach(function(id){ put(id, "—"); });
+      document.getElementById("odAttention").innerHTML = '<p class="muted">'+L("تعذّر تحميل البيانات. تحقق من الاتصال ثم أعد تحميل الصفحة.","Couldn't load data. Check your connection and reload the page.")+'</p>';
+      document.getElementById("odCities").innerHTML = "";
+    });
+  }
+  document.addEventListener("theo-language-change", load); load();
+})();
+</script>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

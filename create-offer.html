@@ -62,7 +62,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -104,15 +104,15 @@
 </div>
 </div>
 <form class="panel form" style="max-width:900px;margin:auto" id="offerForm">
-<div class="mada-wizard-step"><span class="mada-wizard-num">1</span><h3>الصور</h3></div>
+<div class="theo-wizard-step"><span class="theo-wizard-num">1</span><h3>الصور</h3></div>
 <div class="field">
 <label for="offerImageInput">صور العرض</label>
-<label class="mada-upload" id="offerUploadBox">
+<label class="theo-upload" id="offerUploadBox">
   <span id="offerUploadHint">اضغط لاختيار صورة أو اسحبها هنا</span>
   <input accept="image/*" id="offerImageInput" type="file"/>
 </label>
 </div>
-<div class="mada-wizard-step"><span class="mada-wizard-num">2</span><h3>الأساسيات</h3></div>
+<div class="theo-wizard-step"><span class="theo-wizard-num">2</span><h3>الأساسيات</h3></div>
 <div class="field">
 <label for="offerTitle">العنوان</label>
 <input id="offerTitle"/>
@@ -186,7 +186,7 @@
 <input id="offerArea" placeholder="مثال: القرم، الموج، الحافة..."/>
 </div>
 </div>
-<div class="mada-wizard-step"><span class="mada-wizard-num">3</span><h3>المقابل المقدَّم</h3></div>
+<div class="theo-wizard-step"><span class="theo-wizard-num">3</span><h3>المقابل المقدَّم</h3></div>
 <div class="grid cols2">
 <div class="field">
 <label for="offerCompType">نوع المقابل</label>
@@ -213,31 +213,31 @@
 <label for="offerDate">
          التاريخ
         </label>
-<input id="offerDate" type="date"/>
+<input id="offerDate" type="text" inputmode="numeric" autocomplete="off" maxlength="10" dir="ltr" placeholder="dd/mm/yyyy" data-i18n-skip/>
 </div>
 <div class="field">
 <label for="offerTime">
          الوقت
         </label>
-<input id="offerTime" type="time"/>
+<input id="offerTime" type="text" autocomplete="off" maxlength="8" dir="ltr" placeholder="hh:mm AM" data-i18n-skip/>
 </div>
 </div>
 <div class="field">
 <label for="offerDeadline">آخر موعد للتقديم</label>
-<input id="offerDeadline" type="date"/>
+<input id="offerDeadline" type="text" inputmode="numeric" autocomplete="off" maxlength="10" dir="ltr" placeholder="dd/mm/yyyy" data-i18n-skip/>
 </div>
-<div class="mada-wizard-step"><span class="mada-wizard-num">4</span><h3>وصف التجربة</h3></div>
+<div class="theo-wizard-step"><span class="theo-wizard-num">4</span><h3>وصف التجربة</h3></div>
 <div class="field">
 <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
 <label style="margin:0" for="offerDescription">الوصف</label>
-<button type="button" id="smartDraftBtn" class="mada-smart-draft-btn">
+<button type="button" id="smartDraftBtn" class="theo-smart-draft-btn">
 <span id="smartDraftIcon" aria-hidden="true">✨</span> صياغة ذكية
 </button>
 </div>
 <textarea id="offerDescription" rows="4"></textarea>
-<div class="mada-smart-draft-badge hidden" id="smartDraftBadge">تمت الصياغة! يمكنك التعديل عليها بحرية</div>
+<div class="theo-smart-draft-badge hidden" id="smartDraftBadge">تمت الصياغة! يمكنك التعديل عليها بحرية</div>
 </div>
-<div class="mada-wizard-step"><span class="mada-wizard-num">5</span><h3>القواعد والتسليمات</h3></div>
+<div class="theo-wizard-step"><span class="theo-wizard-num">5</span><h3>القواعد والتسليمات</h3></div>
 <div class="field">
 <label for="offerRules">القواعد (سطر لكل قاعدة)</label>
 <textarea id="offerRules" placeholder="الحضور في الموعد&#10;ذكر اسم الحساب في المحتوى" rows="3"></textarea>
@@ -248,7 +248,7 @@
        </label>
 <textarea id="offerDeliverables" placeholder="2 ستوري&#10;ريل واحد" rows="3"></textarea>
 </div>
-<div class="mada-wizard-step"><span class="mada-wizard-num">6</span><h3>الإعدادات النهائية والنشر</h3></div>
+<div class="theo-wizard-step"><span class="theo-wizard-num">6</span><h3>الإعدادات النهائية والنشر</h3></div>
 <div class="grid cols2">
 <div class="field">
 <label for="offerSeats">المقاعد</label>
@@ -278,9 +278,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -288,5 +288,5 @@
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/ui-kit.js"></script>
 <script src="assets/js/theo-create-offer.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

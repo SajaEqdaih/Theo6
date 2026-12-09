@@ -62,7 +62,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -98,9 +98,12 @@
 <form class="panel form" id="bsForm" novalidate>
 <h2>بيانات النشاط</h2>
 <div class="field"><label for="bsName">الاسم</label><input id="bsName" maxlength="80" autocomplete="organization"/></div>
+<div class="field"><label for="bsType">نوع النشاط</label><select id="bsType"><option value="">اختر نوع النشاط</option><option value="restaurants">مطاعم</option><option value="cafes">مقاهي</option><option value="hotels">فنادق</option><option value="events">فعاليات</option><option value="fitness">لياقة</option><option value="adventures">مغامرات</option></select></div>
+<div class="field"><label for="bsGov">المحافظة</label><select id="bsGov"><option value="">اختر المحافظة</option><option value="مسقط">مسقط</option><option value="ظفار">ظفار</option><option value="شمال الباطنة">شمال الباطنة</option><option value="جنوب الباطنة">جنوب الباطنة</option><option value="الداخلية">الداخلية</option><option value="شمال الشرقية">شمال الشرقية</option><option value="جنوب الشرقية">جنوب الشرقية</option><option value="الظاهرة">الظاهرة</option><option value="البريمي">البريمي</option><option value="مسندم">مسندم</option><option value="الوسطى">الوسطى</option></select></div>
 <div class="field"><label for="bsContact">رقم الجوال أو البريد الإلكتروني</label><input id="bsContact" dir="auto"/></div>
 <div class="field"><label for="bsDesc">نبذة عن النشاط</label><textarea id="bsDesc" rows="3" maxlength="400"></textarea></div>
 <div class="field"><label for="bsInstagram">حساب إنستغرام</label><input id="bsInstagram" dir="ltr" placeholder="@business"/></div>
+<p class="muted" id="bsStatus" role="status" aria-live="polite" style="margin:0 0 8px"></p>
 <button class="btn violet" type="submit">حفظ</button>
 </form>
 <div class="panel">
@@ -124,9 +127,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -135,7 +138,7 @@
 <script src="assets/js/ui-kit.js"></script>
 <script>
 (function(){
-  var U = MadaDB.util, uid = MadaSession.currentBusinessUid(), $ = function(id){ return document.getElementById(id); };
+  var U = TheoDB.util, uid = TheoSession.currentBusinessUid(), $ = function(id){ return document.getElementById(id); };
   var COPY = {
     unverified: "حسابك غير موثّق بعد. شارة «موثّق» لا تظهر إلا بعد مراجعة بيانات النشاط من فريق المنصة.",
     pending_review: "طلب التوثيق قيد المراجعة. سنعلمك عند انتهاء المراجعة.",
@@ -152,35 +155,72 @@
     $("bsVerifDocsWrap").classList.toggle("hidden", !canAsk);
   }
   function load(){
-    MadaDB.getUserProfile(uid).then(function(p){
+    return TheoDB.getUserProfile(uid).then(function(p){
       profile = p || {};
       $("bsName").value = profile.name || ""; $("bsContact").value = profile.contact || profile.phone || "";
       $("bsDesc").value = profile.description || ""; $("bsInstagram").value = profile.instagram || "";
+      $("bsType").value = profile.category || ""; $("bsGov").value = profile.governorate || "";
+      showMissing(false);
       paint();
     });
   }
+  // Required: name, business type, governorate, description, Instagram.
+  var REQUIRED = [ ["bsName","اسم النشاط","Business name"], ["bsType","نوع النشاط","Business type"], ["bsGov","المحافظة","Governorate"], ["bsDesc","نبذة عن النشاط","Business description"], ["bsInstagram","حساب إنستغرام","Instagram account"] ];
+  function L(){ return U.lang() === "en"; }
+  function names(list){ return list.map(function(m){ return L() ? m[2] : m[1]; }).join(L() ? ", " : "، "); }
+  function igOk(v){ return /^@?[A-Za-z0-9._]{1,30}$/.test(v.replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/\/$/,"")); }
+  function missingFields(){
+    return REQUIRED.filter(function(r){
+      var v = ($(r[0]).value || "").trim();
+      if(!v) return true;
+      if(r[0] === "bsInstagram" && !igOk(v)) return true;
+      if(r[0] === "bsDesc" && v.length < 10) return true;
+      return false;
+    });
+  }
+  function showMissing(mark){
+    var miss = missingFields();
+    REQUIRED.forEach(function(r){ var w = $(r[0]).closest(".field"); if(w) w.classList.toggle("has-error", !!mark && miss.some(function(m){ return m[0] === r[0]; })); });
+    $("bsStatus").textContent = miss.length ? ((L() ? "Missing information: " : "بيانات ناقصة: ") + names(miss)) : "";
+    return miss;
+  }
+  var saving = false;
   $("bsForm").addEventListener("submit", function(e){
     e.preventDefault();
+    if(saving) return;
     var name = $("bsName").value.trim();
-    if(!name){ MadaUI.toast("الرجاء كتابة اسم النشاط","warning"); return; }
-    var patch = { name:name, contact:$("bsContact").value.trim(), description:$("bsDesc").value.trim(), instagram:$("bsInstagram").value.trim() };
-    if(name !== profile.name) patch.nameEn = "";
-    MadaDB.updateUserProfile(uid, patch).then(function(){ var s = MadaSession.get(); if(s.role==="business"){ s.name = name; MadaSession.set(s); } MadaUI.toast("تم الحفظ","success"); load(); });
+    var miss = showMissing(true);
+    var complete = miss.length === 0;
+    var patch = { name:name, contact:$("bsContact").value.trim(), description:$("bsDesc").value.trim(), instagram:$("bsInstagram").value.trim(),
+      governorate:$("bsGov").value, category:$("bsType").value || null,
+      onboardingStatus: complete ? "complete" : "draft", profileCompletion: Math.round((REQUIRED.length - miss.length) / REQUIRED.length * 100) };
+    if(name && name !== profile.name) patch.nameEn = "";
+    saving = true;
+    var btn = $("bsForm").querySelector("button[type=submit]"); btn.disabled = true;
+    TheoDB.updateUserProfile(uid, patch).then(function(){
+      // reached only after Supabase confirmed the update (no error, row matched)
+      var s = TheoSession.get(); if(name && s && s.role==="business"){ s.name = name; TheoSession.set(s); }
+      if(complete) TheoUI.toast("تم حفظ بيانات النشاط بنجاح","success");
+      else TheoUI.toast((L() ? "Available information saved as a draft. Please complete: " : "تم حفظ البيانات المتوفرة كمسودة. أكمل الحقول الناقصة: ") + names(miss),"warning");
+      return load();
+    }).catch(function(err){
+      TheoUI.toast(TheoAuthApi.errorMessage(err), err && err.code === "OFFLINE_QUEUED" ? "info" : "error");
+    }).then(function(){ saving = false; btn.disabled = false; });
   });
   $("bsVerifBtn").addEventListener("click", function(){
     var files = Array.prototype.slice.call($("bsVerifDocs").files || []);
-    if(!files.length){ MadaUI.toast("أرفق مستندًا واحدًا على الأقل للتوثيق","warning"); return; }
-    MadaUI.confirm({ title:"طلب التوثيق", body:"سيتم إرسال بيانات النشاط ومستنداته للمراجعة من فريق المنصة.", confirmLabel:"إرسال الطلب" }).then(function(ok){
+    if(!files.length){ TheoUI.toast("أرفق مستندًا واحدًا على الأقل للتوثيق","warning"); return; }
+    TheoUI.confirm({ title:"طلب التوثيق", body:"سيتم إرسال بيانات النشاط ومستنداته للمراجعة من فريق المنصة.", confirmLabel:"إرسال الطلب" }).then(function(ok){
       if(!ok) return;
       var btn = $("bsVerifBtn"); btn.disabled = true;
-      Promise.all(files.map(function(f){ return MadaDB.verification.uploadDocument(f); })).then(function(paths){
-        return MadaDB.verification.request(paths, "");
-      }).then(function(){ MadaUI.toast("تم إرسال طلب التوثيق","success"); $("bsVerifDocs").value = ""; return MadaDB.updateUserProfile(uid, {}); }).then(load).catch(function(err){ MadaUI.toast(MadaAuthApi.errorMessage(err),"error"); }).then(function(){ btn.disabled = false; });
+      Promise.all(files.map(function(f){ return TheoDB.verification.uploadDocument(f); })).then(function(paths){
+        return TheoDB.verification.request(paths, "");
+      }).then(function(){ TheoUI.toast("تم إرسال طلب التوثيق","success"); $("bsVerifDocs").value = ""; return TheoDB.updateUserProfile(uid, {}); }).then(load).catch(function(err){ TheoUI.toast(TheoAuthApi.errorMessage(err),"error"); }).then(function(){ btn.disabled = false; });
     });
   });
-  document.addEventListener("mada-language-change", paint);
+  document.addEventListener("theo-language-change", paint);
   load();
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

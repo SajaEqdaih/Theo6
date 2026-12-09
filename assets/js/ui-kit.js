@@ -1,13 +1,13 @@
 /**
- * MADA UI Kit — assets/js/ui-kit.js
+ * THEO UI Kit — assets/js/ui-kit.js
  * ------------------------------------------------------------
  * Shared, dependency-free UI primitives used across every page:
- *   MadaUI.toast(message, type)                 success | error | warning | info
- *   MadaUI.confirm({ title, body, confirmLabel, cancelLabel, danger })  -> Promise<boolean>
- *   MadaUI.skeleton(container, { rows, height })  paints shimmer placeholders
- *   MadaUI.animateCount(el, target, opts)         number counter animation
- *   MadaUI.previewImage(inputEl, targetEl)        FileReader instant preview
- *   MadaUI.stars(container, { value, editable, onChange })  star rating widget
+ *   TheoUI.toast(message, type)                 success | error | warning | info
+ *   TheoUI.confirm({ title, body, confirmLabel, cancelLabel, danger })  -> Promise<boolean>
+ *   TheoUI.skeleton(container, { rows, height })  paints shimmer placeholders
+ *   TheoUI.animateCount(el, target, opts)         number counter animation
+ *   TheoUI.previewImage(inputEl, targetEl)        FileReader instant preview
+ *   TheoUI.stars(container, { value, editable, onChange })  star rating widget
  *
  * Include once, after data-service.js, before the page's own inline script.
  * Ripple + touch-scale feedback on .btn/.card is wired automatically.
@@ -28,7 +28,7 @@
   var toastHost;
   function ensureToastHost() {
     if (toastHost) return toastHost;
-    toastHost = el("div", "mada-toast-host");
+    toastHost = el("div", "theo-toast-host");
     toastHost.setAttribute("aria-live", "polite");
     toastHost.setAttribute("role", "status");
     document.body.appendChild(toastHost);
@@ -40,9 +40,9 @@
   function toast(message, type) {
     type = type && ICONS[type] ? type : "success";
     var host = ensureToastHost();
-    var t = el("div", "mada-toast mada-toast-" + type);
-    t.innerHTML = '<span class="mada-toast-ic">' + ICONS[type] + '</span><span class="mada-toast-msg"></span>';
-    t.querySelector(".mada-toast-msg").textContent = message;
+    var t = el("div", "theo-toast theo-toast-" + type);
+    t.innerHTML = '<span class="theo-toast-ic">' + ICONS[type] + '</span><span class="theo-toast-msg"></span>';
+    t.querySelector(".theo-toast-msg").textContent = message;
     host.appendChild(t);
     requestAnimationFrame(function () { t.classList.add("show"); });
     var remove = function () {
@@ -67,13 +67,13 @@
   // ---------------------------------------------------------------
   function withHistoryTrap(finalize){
     var pushed = false;
-    try{ history.pushState({ madaModal: true }, ""); pushed = true; }catch(e){}
+    try{ history.pushState({ theoModal: true }, ""); pushed = true; }catch(e){}
     var pendingArg;
     function onPopState(){ window.removeEventListener("popstate", onPopState); finalize(pendingArg); }
     if(pushed) window.addEventListener("popstate", onPopState);
     return function requestClose(arg){
       pendingArg = arg;
-      if(pushed && history.state && history.state.madaModal){
+      if(pushed && history.state && history.state.theoModal){
         pushed = false; // about to be consumed by the resulting popstate
         history.back();
       } else {
@@ -100,7 +100,7 @@
   function copyText(text, successMsg) {
     function fallback() {
       openDialog({ title: "نسخ", render: function (b) {
-        b.innerHTML = '<p class="muted" style="font-size:12px">انسخ النص التالي:</p><input class="mada-copy-field" readonly>';
+        b.innerHTML = '<p class="muted" style="font-size:12px">انسخ النص التالي:</p><input class="theo-copy-field" readonly>';
         var i = b.querySelector("input"); i.value = text; setTimeout(function () { i.select(); }, 50);
       } });
     }
@@ -133,29 +133,29 @@
   function confirmModal(opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
-      var overlay = el("div", "mada-modal-overlay");
-      var card = el("div", "mada-modal-card" + (opts.danger ? " danger" : ""));
+      var overlay = el("div", "theo-modal-overlay");
+      var card = el("div", "theo-modal-card" + (opts.danger ? " danger" : ""));
       card.setAttribute("role", "alertdialog");
       card.setAttribute("aria-modal", "true");
       card.innerHTML =
-        '<h3 class="mada-modal-title"></h3>' +
-        '<p class="mada-modal-body"></p>' +
-        '<div class="mada-modal-actions">' +
-        '<button type="button" class="btn light mada-modal-cancel"></button>' +
-        '<button type="button" class="btn ' + (opts.danger ? "red" : "primary") + ' mada-modal-confirm"></button>' +
+        '<h3 class="theo-modal-title"></h3>' +
+        '<p class="theo-modal-body"></p>' +
+        '<div class="theo-modal-actions">' +
+        '<button type="button" class="btn light theo-modal-cancel"></button>' +
+        '<button type="button" class="btn ' + (opts.danger ? "red" : "primary") + ' theo-modal-confirm"></button>' +
         "</div>";
-      card.querySelector(".mada-modal-title").textContent = opts.title || "تأكيد";
-      card.querySelector(".mada-modal-body").textContent = opts.body || "هل أنت متأكد من إتمام هذا الإجراء؟";
-      card.querySelector(".mada-modal-cancel").textContent = opts.cancelLabel || "إلغاء";
-      card.querySelector(".mada-modal-confirm").textContent = opts.confirmLabel || "تأكيد";
+      card.querySelector(".theo-modal-title").textContent = opts.title || "تأكيد";
+      card.querySelector(".theo-modal-body").textContent = opts.body || "هل أنت متأكد من إتمام هذا الإجراء؟";
+      card.querySelector(".theo-modal-cancel").textContent = opts.cancelLabel || "إلغاء";
+      card.querySelector(".theo-modal-confirm").textContent = opts.confirmLabel || "تأكيد";
       overlay.appendChild(card);
       document.body.appendChild(overlay);
-      document.body.classList.add("mada-modal-open");
+      document.body.classList.add("theo-modal-open");
       requestAnimationFrame(function () { overlay.classList.add("show"); });
 
       var opener = document.activeElement;
-      card.querySelector(".mada-modal-title").id = "mada-modal-title-" + Date.now();
-      card.setAttribute("aria-labelledby", card.querySelector(".mada-modal-title").id);
+      card.querySelector(".theo-modal-title").id = "theo-modal-title-" + Date.now();
+      card.setAttribute("aria-labelledby", card.querySelector(".theo-modal-title").id);
       var done = false;
       function onKey(e) {
         if (e.key === "Escape") requestClose(false);
@@ -165,43 +165,43 @@
         if (done) return; done = true;
         document.removeEventListener("keydown", onKey);
         overlay.classList.remove("show");
-        document.body.classList.remove("mada-modal-open");
+        document.body.classList.remove("theo-modal-open");
         setTimeout(function () { overlay.remove(); }, 180);
         if (opener && opener.focus) { try { opener.focus(); } catch (e) {} }
         resolve(result);
       }
       var requestClose = withHistoryTrap(close);
-      card.querySelector(".mada-modal-cancel").addEventListener("click", function () { requestClose(false); });
-      card.querySelector(".mada-modal-confirm").addEventListener("click", function () { requestClose(true); });
+      card.querySelector(".theo-modal-cancel").addEventListener("click", function () { requestClose(false); });
+      card.querySelector(".theo-modal-confirm").addEventListener("click", function () { requestClose(true); });
       overlay.addEventListener("click", function (e) { if (e.target === overlay) requestClose(false); });
       document.addEventListener("keydown", onKey);
-      card.querySelector(".mada-modal-confirm").focus();
+      card.querySelector(".theo-modal-confirm").focus();
     });
   }
 
   // Generic dismissible dialog with custom body content (used for proof-of-delivery, forms, etc).
   function openDialog(opts) {
     opts = opts || {};
-    var overlay = el("div", "mada-modal-overlay");
-    var card = el("div", "mada-modal-card mada-modal-wide");
+    var overlay = el("div", "theo-modal-overlay");
+    var card = el("div", "theo-modal-card theo-modal-wide");
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
-    var closeBtn = el("button", "mada-modal-x", "×");
+    var closeBtn = el("button", "theo-modal-x", "×");
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", "إغلاق");
-    var title = el("h3", "mada-modal-title");
+    var title = el("h3", "theo-modal-title");
     title.textContent = opts.title || "";
-    title.id = "mada-dialog-title-" + Date.now();
+    title.id = "theo-dialog-title-" + Date.now();
     card.setAttribute("aria-labelledby", title.id);
     var opener = document.activeElement;
-    var body = el("div", "mada-modal-custom-body");
+    var body = el("div", "theo-modal-custom-body");
     if (typeof opts.render === "function") opts.render(body);
     card.appendChild(closeBtn);
     card.appendChild(title);
     card.appendChild(body);
     overlay.appendChild(card);
     document.body.appendChild(overlay);
-    document.body.classList.add("mada-modal-open");
+    document.body.classList.add("theo-modal-open");
     requestAnimationFrame(function () { overlay.classList.add("show"); });
 
     var closed = false;
@@ -213,7 +213,7 @@
       if (closed) return; closed = true;
       document.removeEventListener("keydown", onKey);
       overlay.classList.remove("show");
-      document.body.classList.remove("mada-modal-open");
+      document.body.classList.remove("theo-modal-open");
       setTimeout(function () { overlay.remove(); }, 180);
       if (opener && opener.focus) { try { opener.focus(); } catch (e) {} }
       if (typeof opts.onClose === "function") opts.onClose();
@@ -238,11 +238,15 @@
     container.innerHTML = "";
     container.setAttribute("aria-busy", "true");
     for (var i = 0; i < rows; i++) {
-      var line = el("div", "mada-skel-card");
-      line.innerHTML = '<div class="mada-skel mada-skel-img"></div><div class="mada-skel mada-skel-line w70"></div><div class="mada-skel mada-skel-line w40"></div>';
+      var line = el("div", "theo-skel-card");
+      line.innerHTML = '<div class="theo-skel theo-skel-img"></div><div class="theo-skel theo-skel-line w70"></div><div class="theo-skel theo-skel-line w40"></div>';
       container.appendChild(line);
     }
-    return function clear() { container.setAttribute("aria-busy", "false"); };
+    return function clear() {
+      container.setAttribute("aria-busy", "false");
+      // remove the placeholders themselves (previously they stayed on screen when the result list was empty → endless "loading")
+      Array.prototype.slice.call(container.querySelectorAll(":scope > .theo-skel-card")).forEach(function (n) { n.remove(); });
+    };
   }
 
   // ---------------------------------------------------------------
@@ -307,11 +311,11 @@
   function stars(container, opts) {
     opts = opts || {};
     var value = opts.value || 0;
-    container.classList.add("mada-stars");
+    container.classList.add("theo-stars");
     container.setAttribute("role", opts.editable ? "radiogroup" : "img");
     container.innerHTML = "";
     for (var i = 1; i <= 5; i++) {
-      var s = el("span", "mada-star" + (i <= value ? " filled" : ""), "★");
+      var s = el("span", "theo-star" + (i <= value ? " filled" : ""), "★");
       (function (i, s) {
         if (opts.editable) {
           s.setAttribute("role", "radio");
@@ -336,14 +340,14 @@
     var target = e.target.closest(".btn, .card, .my-offer-card, .filter-chip");
     if (!target) return;
     var rect = target.getBoundingClientRect();
-    var ripple = el("span", "mada-ripple");
+    var ripple = el("span", "theo-ripple");
     var size = Math.max(rect.width, rect.height);
     ripple.style.width = ripple.style.height = size + "px";
     ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
     ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
     var prevPosition = getComputedStyle(target).position;
     if (prevPosition === "static") target.style.position = "relative";
-    target.classList.add("mada-ripple-host");
+    target.classList.add("theo-ripple-host");
     target.appendChild(ripple);
     setTimeout(function () { ripple.remove(); }, 600);
   }, { passive: true });
@@ -363,7 +367,7 @@
         confirmLabel: "تسجيل الخروج"
       }).then(function (ok) {
         if (!ok) return;
-        if (window.MadaSession) MadaSession.clear();
+        if (window.TheoSession) TheoSession.clear();
         toast("تم تسجيل الخروج", "info");
         setTimeout(function () { window.location.href = logoutLink.getAttribute("href") || "index.html"; }, 300);
       });
@@ -383,7 +387,7 @@
     }
   });
 
-  global.MadaUI = {
+  global.TheoUI = {
     toast: toast,
     confirm: confirmModal,
     openDialog: openDialog,

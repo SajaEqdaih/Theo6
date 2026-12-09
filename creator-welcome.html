@@ -13,26 +13,26 @@
 <link href="assets/css/ui-kit.css" rel="stylesheet"/>
 <link rel="icon" type="image/svg+xml" href="assets/images/the-o-icon.svg"/>
 </head>
-<body class="mada-clean-page" data-role="influencer">
+<body class="theo-clean-page" data-role="influencer">
 <header class="top">
 <div class="container topin">
 <a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
-<span class="mada-setup-label">إعداد حساب صانع المحتوى</span>
+<span class="theo-setup-label">إعداد حساب صانع المحتوى</span>
 </div>
 </header>
-<main class="mada-setup-shell">
-<section class="mada-setup-card">
-<div class="mada-setup-status">تم إنشاء الحساب ✓</div>
-<h1>مرحبًا <span data-fallback="بك" data-mada-name=""></span></h1>
-<p class="mada-setup-lead">بقيت خطوة بسيطة حتى نعرض لك فرصًا أقرب لاهتماماتك.</p>
-<div aria-label="الخطوة الثانية من خطوتين" class="mada-setup-progress">
+<main class="theo-setup-shell">
+<section class="theo-setup-card">
+<div class="theo-setup-status">تم إنشاء الحساب ✓</div>
+<h1>مرحبًا <span data-fallback="بك" data-theo-name=""></span></h1>
+<p class="theo-setup-lead">بقيت خطوة بسيطة حتى نعرض لك فرصًا أقرب لاهتماماتك.</p>
+<div aria-label="الخطوة الثانية من خطوتين" class="theo-setup-progress">
 <span class="done"></span><span class="done"></span>
 </div>
-<div class="mada-step-caption">الخطوة 2 من 2</div>
-<div class="mada-setup-section">
+<div class="theo-step-caption">الخطوة 2 من 2</div>
+<div class="theo-setup-section">
 <h2>ما المجالات التي تهمك؟</h2>
 <p>يمكنك اختيار أكثر من مجال، وتستطيع تعديلها لاحقًا من حسابك.</p>
-<div class="mada-interest-grid clean">
+<div class="theo-interest-grid clean">
 <button type="button" aria-pressed="false" data-interest="restaurants">مطاعم وتجارب طعام</button>
 <button type="button" aria-pressed="false" data-interest="cafes">مقاهي</button>
 <button type="button" aria-pressed="false" data-interest="fitness">رياضة ولياقة</button>
@@ -41,11 +41,11 @@
 <button type="button" aria-pressed="false" data-interest="adventures">رحلات ومغامرات</button>
 </div>
 </div>
-<div class="mada-setup-actions">
+<div class="theo-setup-actions">
 <a class="btn primary" href="index.html#discover">استعرض الفرص</a>
 <a class="btn light" href="influencer-my-offers.html">متابعة طلبات التعاون</a>
 </div>
-<div class="mada-setup-note">
+<div class="theo-setup-note">
       أنت الآن داخل <strong>مساحة صانع المحتوى</strong>. لن يتم نقلك إلى صفحات أصحاب الأنشطة إلا إذا اخترت ذلك بنفسك.
     </div>
 </section>
@@ -54,17 +54,17 @@
 (function(){
   var q=new URLSearchParams(location.search);
   var n=(q.get('name')||'').trim();
-  try{ if(n) localStorage.setItem('mada_user_name',n); if(!n) n=localStorage.getItem('mada_user_name')||''; }catch(e){}
-  document.querySelectorAll('[data-mada-name]').forEach(function(el){el.textContent=n||el.getAttribute('data-fallback')||'بك';});
-  document.querySelectorAll('.mada-interest-grid button').forEach(function(b){
+  try{ if(n) localStorage.setItem('theo_user_name',n); if(!n) n=localStorage.getItem('theo_user_name')||''; }catch(e){}
+  document.querySelectorAll('[data-theo-name]').forEach(function(el){el.textContent=n||el.getAttribute('data-fallback')||'بك';});
+  document.querySelectorAll('.theo-interest-grid button').forEach(function(b){
     b.addEventListener('click',function(){
       b.classList.toggle('active');
-      var keys = Array.from(document.querySelectorAll('.mada-interest-grid button.active')).map(function(x){ return x.getAttribute('data-interest'); }).filter(Boolean);
-      if(window.MadaDB && window.MadaSession){ MadaDB.updateUserProfile(MadaSession.currentCreatorUid(), { interests: keys }); }
+      var keys = Array.from(document.querySelectorAll('.theo-interest-grid button.active')).map(function(x){ return x.getAttribute('data-interest'); }).filter(Boolean);
+      if(window.TheoDB && window.TheoSession){ TheoDB.updateUserProfile(TheoSession.currentCreatorUid(), { interests: keys }); }
       b.setAttribute('aria-pressed', b.classList.contains('active') ? 'true' : 'false');
       try{
-        localStorage.setItem('mada_interests',
-          Array.from(document.querySelectorAll('.mada-interest-grid button.active'))
+        localStorage.setItem('theo_interests',
+          Array.from(document.querySelectorAll('.theo-interest-grid button.active'))
           .map(function(x){return x.textContent.trim()}).join('|'));
       }catch(e){}
     });
@@ -77,8 +77,8 @@
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/ui-kit.js"></script>
 <script src="assets/js/app.js"></script>
-<script src="assets/js/mada-i18n.js"></script>
-<script src="assets/js/mada-chatbot.js"></script>
-<script src="assets/js/mada-experience.js"></script>
-<script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-i18n.js"></script>
+<script src="assets/js/theo-chatbot.js"></script>
+<script src="assets/js/theo-experience.js"></script>
+<script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

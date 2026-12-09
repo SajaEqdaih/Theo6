@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تسجيل الدخول | The O</title>
 <meta name="description" content="سجّل الدخول إلى حسابك في The O.">
-<link rel="canonical" href="https://sajaeqdaih.github.io/The_-O/login.html">
+<link rel="canonical" href="https://sajaeqdaih.github.io/Theo6/login.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The O">
 <meta property="og:title" content="تسجيل الدخول | The O">
 <meta property="og:description" content="سجّل الدخول إلى حسابك في The O.">
-<meta property="og:image" content="https://sajaeqdaih.github.io/The_-O/assets/images/hero-oman.jpg">
+<meta property="og:image" content="https://sajaeqdaih.github.io/Theo6/assets/images/hero-oman.jpg">
 <meta property="og:locale" content="ar_OM">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,10 +32,10 @@
       أهلًا برجعتك 👋
      </h1>
 <p>
-      دخول بسيط وواضح. استخدم الجوال أو البريد، وما بنطلب منك خطوات إضافية بدون داعي.
+      دخول بسيط وواضح. استخدم بريدك الإلكتروني، وما بنطلب منك خطوات إضافية بدون داعي.
      </p>
-<div class="mada-trust-strip">
-<div class="mada-trust-item">
+<div class="theo-trust-strip">
+<div class="theo-trust-item">
 <b>
         واضح
        </b>
@@ -43,7 +43,7 @@
         تعرف أين أنت وما الخطوة التالية.
        </span>
 </div>
-<div class="mada-trust-item">
+<div class="theo-trust-item">
 <b>
         خفيف
        </b>
@@ -51,7 +51,7 @@
         أقل عدد ممكن من الحقول.
        </span>
 </div>
-<div class="mada-trust-item">
+<div class="theo-trust-item">
 <b>
         مساعدة مباشرة
        </b>
@@ -63,35 +63,35 @@
 </div>
 </div>
 <div class="auth-main">
-<form class="auth-card form" id="mada-login-form">
+<form class="auth-card form" id="theo-login-form">
 <a class="brand theo-brand" href="index.html" aria-label="The O"><svg class="the-o-symbol" viewBox="0 0 96 96" role="img" aria-label="The O" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><mask id="theoGap1" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><rect width="96" height="96" fill="#fff"/><circle cx="68.1" cy="27.9" r="11.55" fill="#000"/></mask></defs><circle cx="48" cy="48" r="28.4" fill="none" stroke="#FF5A1F" stroke-width="13.2" mask="url(#theoGap1)"/><circle cx="68.1" cy="27.9" r="8.4" fill="#16120F"/></svg></a>
-<div class="mada-stepbar">
-<span class="mada-step active">
+<div class="theo-stepbar">
+<span class="theo-step active">
 </span>
 </div>
 <h2>
       تسجيل الدخول
      </h2>
-<p class="muted" id="mada-login-copy">
+<p class="muted" id="theo-login-copy">
       خطوة واحدة فقط.
      </p>
 <div class="field">
-<label for="mada-login-contact">
-       البريد أو الجوال
+<label for="theo-login-contact">
+       البريد الإلكتروني
       </label>
-<input id="mada-login-contact" name="username" autocomplete="username" placeholder="+968 أو name@email.com" required=""/>
+<input id="theo-login-contact" name="username" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@email.com" required=""/>
 </div>
 <div class="field">
-<label for="mada-login-password">
+<label for="theo-login-password">
        كلمة المرور
       </label>
-<input id="mada-login-password" name="password" autocomplete="current-password" required="" type="password"/>
+<input id="theo-login-password" name="password" autocomplete="current-password" required="" type="password"/>
 <a class="theo-forgot-link" href="forgot-password.html">نسيت كلمة المرور؟</a>
 </div>
 <button class="btn violet full">
       متابعة
      </button>
-<div class="mada-role-hint">
+<div class="theo-role-hint">
 <span>
        أول مرة في The O؟
       </span>
@@ -105,7 +105,7 @@
        </a>
 </span>
 </div>
-<div class="mada-help-inline">
+<div class="theo-help-inline">
 <a href="how-it-works.html">
        كيف تعمل The O؟
       </a>
@@ -119,9 +119,9 @@
 
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -131,15 +131,15 @@
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
-  var returnPath = MadaAuth.safeReturn(params.get("return"));
-  var R = window.MadaRoutes || {BUSINESS_PROTECTED:[],INFLUENCER_PROTECTED:[]};
-  var copy = document.getElementById("mada-login-copy");
+  var returnPath = TheoAuth.safeReturn(params.get("return"));
+  var R = window.TheoRoutes || {BUSINESS_PROTECTED:[],INFLUENCER_PROTECTED:[]};
+  var copy = document.getElementById("theo-login-copy");
   if(params.get("reason")==="role") copy.textContent = "هذه الصفحة مخصّصة لنوع حساب آخر. سجّل الدخول بالحساب المناسب للمتابعة.";
   else if(params.get("reason")==="suspended") copy.textContent = "تم تعليق هذا الحساب";
   else if(returnPath) copy.textContent = "سجّل الدخول للمتابعة إلى الصفحة التي طلبتها.";
   // keep the return target when switching to sign-up
   if(returnPath){
-    document.querySelectorAll('a[href="influencer-register.html"]').forEach(function(a){ a.href = MadaAuth.registerUrl(returnPath); });
+    document.querySelectorAll('a[href="influencer-register.html"]').forEach(function(a){ a.href = TheoAuth.registerUrl(returnPath); });
     document.querySelectorAll('a[href="business-register.html"]').forEach(function(a){ a.href = "business-register.html?return=" + encodeURIComponent(returnPath); });
   }
   function roleForReturn(path){
@@ -151,34 +151,33 @@
   // Landing from the e-mail confirmation link: supabase-js signs the user in from the URL hash.
   if(/access_token=/.test(location.hash)){
     var t0 = Date.now();
-    (function wait(){ MadaAuthApi.refreshProfile().then(function(p){ if(p){ location.replace(returnPath || MadaAuth.homeFor(p.role)); } else if(Date.now()-t0 < 4000){ setTimeout(wait, 400); } }); })();
+    (function wait(){ TheoAuthApi.refreshProfile().then(function(p){ if(p){ location.replace(returnPath || TheoAuth.homeFor(p.role)); } else if(Date.now()-t0 < 4000){ setTimeout(wait, 400); } }); })();
   }
   var busy = false;
-  document.getElementById("mada-login-form").addEventListener("submit", function(e){
+  document.getElementById("theo-login-form").addEventListener("submit", function(e){
     e.preventDefault();
     if(busy) return;
-    var contactEl = document.getElementById("mada-login-contact");
-    var passEl = document.getElementById("mada-login-password");
+    var contactEl = document.getElementById("theo-login-contact");
+    var passEl = document.getElementById("theo-login-password");
     var contact = (contactEl.value||"").trim();
     var pass = passEl.value;
-    if(!contact || !pass){ MadaUI.toast("الرجاء تعبئة البيانات","warning"); (contact?passEl:contactEl).focus(); return; }
-    if(MadaDB.auth.isPhone(contact)){ MadaUI.toast("تسجيل الدخول متاح حاليًا عبر البريد الإلكتروني","warning"); contactEl.focus(); return; }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){ MadaUI.toast("أدخل بريدًا إلكترونيًا صحيحًا","warning"); contactEl.focus(); return; }
+    if(!contact || !pass){ TheoUI.toast("الرجاء تعبئة البيانات","warning"); (contact?passEl:contactEl).focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){ TheoUI.toast("أدخل بريدًا إلكترونيًا صحيحًا","warning"); contactEl.focus(); return; }
     busy = true;
-    MadaDB.auth.signIn(contact, pass).then(function(profile){
+    TheoDB.auth.signIn(contact, pass).then(function(profile){
       passEl.value = "";
       if(!profile){ throw Object.assign(new Error("no profile"), {code:"NO_PROFILE"}); }
-      if(profile.isSuspended){ return MadaDB.auth.signOut().then(function(){ MadaSession.clearCache(); throw Object.assign(new Error("suspended"), {code:"SUSPENDED"}); }); }
+      if(profile.isSuspended){ return TheoDB.auth.signOut().then(function(){ TheoSession.clearCache(); throw Object.assign(new Error("suspended"), {code:"SUSPENDED"}); }); }
       var want = roleForReturn(returnPath);
-      var target = (want && want === profile.role) ? returnPath : (returnPath && !want ? returnPath : MadaAuth.homeFor(profile.role));
-      MadaUI.toast("تم تسجيل الدخول بنجاح","success");
+      var target = (want && want === profile.role) ? returnPath : (returnPath && !want ? returnPath : TheoAuth.homeFor(profile.role));
+      TheoUI.toast("تم تسجيل الدخول بنجاح","success");
       setTimeout(function(){ location.href = target; }, 400);
     }).catch(function(err){
       busy = false;
-      MadaUI.toast(MadaAuthApi.errorMessage(err), "error");
+      TheoUI.toast(TheoAuthApi.errorMessage(err), "error");
     });
   });
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

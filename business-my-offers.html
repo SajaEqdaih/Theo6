@@ -62,7 +62,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -129,9 +129,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -143,8 +143,8 @@
   var body = document.getElementById("bizOffersBody");
   var empty = document.getElementById("bizOffersEmpty");
   var tableWrap = body.closest(".tablewrap");
-  var U = MadaDB.util, esc = U.escapeHtml;
-  var myBiz = MadaSession.currentBusinessUid();
+  var U = TheoDB.util, esc = U.escapeHtml;
+  var myBiz = TheoSession.currentBusinessUid();
   function rowHtml(o, applicantCount){
     var st = U.offerStatusInfo(o);
     var acts = '<a class="btn light" href="applicants.html?offer='+esc(o.num)+'">المتقدمون</a>'+
@@ -152,6 +152,7 @@
       '<a class="btn light" href="create-offer.html?edit='+esc(o.num)+'">تعديل</a>';
     if(o.status === "published") acts += '<button type="button" class="btn light" data-pause="'+esc(o.offerId)+'">إيقاف مؤقت</button><button type="button" class="btn red" data-close="'+esc(o.offerId)+'">إغلاق</button>';
     else if(o.status === "paused") acts += '<button type="button" class="btn green" data-resume="'+esc(o.offerId)+'">استئناف</button><button type="button" class="btn red" data-close="'+esc(o.offerId)+'">إغلاق</button>';
+    acts += '<button type="button" class="btn red" data-delete="'+esc(o.offerId)+'" data-title="'+esc(U.pick(o,"title"))+'" data-apps="'+applicantCount+'">حذف</button>';
     return '<tr>'+
       '<td data-i18n-skip>'+esc(U.pick(o,"title"))+'</td>'+
       '<td data-i18n-skip>'+esc(U.placeLabel(o.city))+'</td>'+
@@ -162,39 +163,53 @@
     '</tr>';
   }
   function load(){
-    body.innerHTML = '<tr><td colspan="6"><div class="mada-skel mada-skel-line w70"></div><div class="mada-skel mada-skel-line w40"></div></td></tr>';
-    MadaDB.getOffers({ businessUid: myBiz, sort: "num" }).then(function(list){
+    body.innerHTML = '<tr><td colspan="6"><div class="theo-skel theo-skel-line w70"></div><div class="theo-skel theo-skel-line w40"></div></td></tr>';
+    TheoDB.getOffers({ businessUid: myBiz, sort: "num" }).then(function(list){
       if(!list.length){
         body.innerHTML = ""; tableWrap.classList.add("hidden");
-        empty.innerHTML = MadaUI.emptyState({art:"dashboard",title:"ابدأ بنشر أول تجربة ضيافة",text:"أنشئ أول تجربة لاستقطاب صنّاع المحتوى — أقل من دقيقة باستخدام الصياغة الذكية.",actionsHtml:'<a class="btn violet" href="create-offer.html">إنشاء تجربة</a>'});
+        empty.innerHTML = TheoUI.emptyState({art:"dashboard",title:"ابدأ بنشر أول تجربة ضيافة",text:"أنشئ أول تجربة لاستقطاب صنّاع المحتوى — أقل من دقيقة باستخدام الصياغة الذكية.",actionsHtml:'<a class="btn violet" href="create-offer.html">إنشاء تجربة</a>'});
         empty.classList.remove("hidden");
         return;
       }
       tableWrap.classList.remove("hidden");
       empty.classList.add("hidden");
-      Promise.all(list.map(function(o){ return MadaDB.getApplicants(o.offerId).then(function(a){ return a.length; }); }))
+      Promise.all(list.map(function(o){ return TheoDB.getApplicants(o.offerId).then(function(a){ return a.length; }); }))
         .then(function(counts){ body.innerHTML = list.map(function(o,i){ return rowHtml(o, counts[i]); }).join(""); });
-    });
+    }).catch(function(){ body.innerHTML = '<tr><td colspan="6">تعذّر تحميل العروض. تحقق من الاتصال ثم <button type="button" class="btn light" id="offersRetry">أعد المحاولة</button></td></tr>'; var rb=document.getElementById("offersRetry"); if(rb) rb.addEventListener("click", load); });
   }
   body.addEventListener("click", function(e){
+    var del = e.target.closest("[data-delete]");
+    if(del){
+      var apps = parseInt(del.getAttribute("data-apps"), 10) || 0, id = del.getAttribute("data-delete");
+      TheoUI.confirm({ title: "حذف العرض نهائيًا", body: apps ? "سيتم حذف هذا العرض وطلبات المتقدمين عليه نهائيًا ولا يمكن التراجع. هل أنت متأكد؟" : "سيتم حذف هذا العرض نهائيًا ولا يمكن التراجع. هل أنت متأكد؟", danger: true, confirmLabel: "حذف" }).then(function(ok){
+        if(!ok) return;
+        del.disabled = true;
+        TheoDB.deleteOffer(id).then(function(done){
+          if(!done) throw Object.assign(new Error("not deleted"), { code: "FORBIDDEN" });
+          TheoUI.toast("تم حذف العرض", "success"); load();
+        }).catch(function(err){ del.disabled = false; TheoUI.toast(TheoAuthApi.errorMessage(err), "error"); });
+      });
+      return;
+    }
     var close = e.target.closest("[data-close]"), pause = e.target.closest("[data-pause]"), resume = e.target.closest("[data-resume]");
     if(close){
-      MadaUI.confirm({ title: "إغلاق العرض", body: "لن يستطيع صنّاع المحتوى التقديم على هذا العرض بعد إغلاقه.", danger: true, confirmLabel: "إغلاق" }).then(function(ok){
+      TheoUI.confirm({ title: "إغلاق العرض", body: "لن يستطيع صنّاع المحتوى التقديم على هذا العرض بعد إغلاقه.", danger: true, confirmLabel: "إغلاق" }).then(function(ok){
         if(!ok) return;
-        MadaDB.updateOffer(close.getAttribute("data-close"), { status: "closed" }).then(function(){ MadaUI.toast("تم إغلاق العرض", "info"); load(); });
+        TheoDB.updateOffer(close.getAttribute("data-close"), { status: "closed" }).then(function(){ TheoUI.toast("تم إغلاق العرض", "info"); load(); }).catch(function(err){ TheoUI.toast(TheoAuthApi.errorMessage(err), "error"); });
       });
     } else if(pause){
-      MadaUI.confirm({ title: "إيقاف العرض مؤقتًا", body: "سيختفي العرض من صفحة الاكتشاف حتى تستأنفه. الطلبات الحالية لن تتأثر.", confirmLabel: "إيقاف مؤقت" }).then(function(ok){
+      TheoUI.confirm({ title: "إيقاف العرض مؤقتًا", body: "سيختفي العرض من صفحة الاكتشاف حتى تستأنفه. الطلبات الحالية لن تتأثر.", confirmLabel: "إيقاف مؤقت" }).then(function(ok){
         if(!ok) return;
-        MadaDB.updateOffer(pause.getAttribute("data-pause"), { status: "paused" }).then(function(){ MadaUI.toast("تم إيقاف العرض مؤقتًا", "info"); load(); });
+        TheoDB.updateOffer(pause.getAttribute("data-pause"), { status: "paused" }).then(function(){ TheoUI.toast("تم إيقاف العرض مؤقتًا", "info"); load(); }).catch(function(err){ TheoUI.toast(TheoAuthApi.errorMessage(err), "error"); });
       });
     } else if(resume){
-      MadaDB.updateOffer(resume.getAttribute("data-resume"), { status: "published" }).then(function(){ MadaUI.toast("تم استئناف العرض", "success"); load(); });
+      TheoDB.updateOffer(resume.getAttribute("data-resume"), { status: "published" }).then(function(){ TheoUI.toast("تم استئناف العرض", "success"); load(); }).catch(function(err){ TheoUI.toast(TheoAuthApi.errorMessage(err), "error"); });
     }
   });
-  document.addEventListener("mada-language-change", load);
+  document.addEventListener("theo-language-change", load);
+  document.addEventListener("theo-sync-flushed", load);
   load();
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

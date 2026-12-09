@@ -70,7 +70,7 @@ body[data-theme="dark"] .tag{background:#252d3b;color:#d8dee9}body[data-theme="d
 @media(max-width:850px){.offer-hero-v2,.offer-content-v2{grid-template-columns:1fr}.offer-visual-v2{min-height:330px}.offer-visual-copy h1{font-size:34px}.sticky-card{position:static}.offers-toolbar{align-items:stretch;flex-direction:column}}
 @media(max-width:560px){.summary-grid{grid-template-columns:1fr}.offer-visual-copy h1{font-size:29px}.my-offer-header{flex-direction:column}.my-offer-actions .btn{width:100%}.theme-toggle{bottom:78px}}
 
-/* MADA refinement — contextual offer photography */
+/* THEO refinement — contextual offer photography */
 .offer-img.photo-restaurant{background-image:linear-gradient(0deg,rgba(11,16,32,.62),rgba(11,16,32,.05)),url('../images/experience-dining.jpg');background-size:cover;background-position:center}
 .offer-img.photo-cafe{background-image:linear-gradient(0deg,rgba(11,16,32,.64),rgba(11,16,32,.04)),url('../images/business-cafe.jpg');background-size:cover;background-position:center}
 .offer-img.photo-event{background-image:linear-gradient(0deg,rgba(11,16,32,.68),rgba(11,16,32,.03)),url('../images/hero-oman.jpg');background-size:cover;background-position:center}
@@ -87,9 +87,9 @@ body[data-theme="dark"] .tag{background:#252d3b;color:#d8dee9}body[data-theme="d
 
 
 /* =========================================================
-   MADA Assistant — fixed help/chat widget
+   THEO Assistant — fixed help/chat widget
    ========================================================= */
-.mada-chat-launcher{
+.theo-chat-launcher{
   position:fixed;right:22px;bottom:22px;z-index:9998;
   display:flex;align-items:center;gap:10px;
   border:1px solid rgba(255,255,255,.12);
@@ -97,13 +97,13 @@ body[data-theme="dark"] .tag{background:#252d3b;color:#d8dee9}body[data-theme="d
   padding:11px 15px 11px 12px;box-shadow:0 18px 50px rgba(0,0,0,.28);
   cursor:pointer;font-weight:800;transition:.2s ease;
 }
-.mada-chat-launcher:hover{transform:translateY(-2px);box-shadow:0 22px 58px rgba(0,0,0,.34)}
-.mada-chat-launcher .mada-chat-dot{
+.theo-chat-launcher:hover{transform:translateY(-2px);box-shadow:0 22px 58px rgba(0,0,0,.34)}
+.theo-chat-launcher .theo-chat-dot{
   width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
   background:rgba(255,255,255,.16);font-size:17px
 }
-.mada-chat-launcher small{display:block;font-size:9px;font-weight:600;opacity:.78;margin-top:1px}
-.mada-chat-panel{
+.theo-chat-launcher small{display:block;font-size:9px;font-weight:600;opacity:.78;margin-top:1px}
+.theo-chat-panel{
   position:fixed;right:22px;bottom:84px;z-index:9999;
   width:min(390px,calc(100vw - 28px));height:min(620px,calc(100vh - 115px));
   display:none;grid-template-rows:auto auto 1fr auto;
@@ -111,110 +111,110 @@ body[data-theme="dark"] .tag{background:#252d3b;color:#d8dee9}body[data-theme="d
   color:#F6EFE5;border-radius:24px;overflow:hidden;
   box-shadow:0 28px 90px rgba(0,0,0,.45);
 }
-.mada-chat-panel.open{display:grid;animation:madaChatIn .18s ease-out}
-@keyframes madaChatIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-.mada-chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
-.mada-chat-brand{display:flex;align-items:center;gap:10px}.mada-chat-avatar{width:40px;height:40px;border-radius:14px;background:#f5efe5;color:#17131c;display:grid;place-items:center;font-weight:950;font-size:18px}
-.mada-chat-brand strong{display:block;font-size:13px}.mada-chat-brand span{display:flex;align-items:center;gap:5px;margin-top:2px;color:#9f98a7;font-size:9px}
-.mada-online{width:6px;height:6px;border-radius:50%;background:#71c79c}
-.mada-chat-head-actions{display:flex;gap:6px}.mada-chat-icon-btn{border:1px solid rgba(255,255,255,.09);background:#2A231D;color:#F6EFE5;border-radius:10px;padding:7px 9px;cursor:pointer;font-size:10px}
-.mada-chat-suggest{display:flex;gap:6px;overflow:auto;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);scrollbar-width:none}
-.mada-chat-suggest::-webkit-scrollbar{display:none}.mada-chat-chip{white-space:nowrap;border:1px solid #3A322B;background:#1F1A16;color:#cfc7d4;border-radius:999px;padding:7px 10px;font-size:9px;cursor:pointer}
-.mada-chat-chip:hover{border-color:#FF5A1F;color:#fff}
-.mada-chat-messages{overflow:auto;padding:15px 13px 18px;scroll-behavior:smooth}
-.mada-msg{display:flex;margin:0 0 10px}.mada-msg.user{justify-content:flex-start}.mada-msg.bot{justify-content:flex-end}
-.mada-bubble{max-width:84%;border-radius:16px;padding:10px 12px;font-size:11px;line-height:1.75}
-.mada-msg.bot .mada-bubble{background:#2A231D;border:1px solid #29242f;border-bottom-right-radius:6px}
-.mada-msg.user .mada-bubble{background:#FF5A1F;color:#fff;border-bottom-left-radius:6px}
-.mada-chat-links{display:grid;gap:6px;margin-top:8px}.mada-chat-links a{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#221e29;border:1px solid #332d3c;color:#F6EFE5;border-radius:11px;padding:8px 10px;font-size:9px;font-weight:800}
-.mada-chat-links a:hover{border-color:#FF5A1F}.mada-chat-input{display:grid;grid-template-columns:1fr auto;gap:7px;padding:11px;border-top:1px solid rgba(255,255,255,.08);background:#16120F}
-.mada-chat-input input{min-width:0;background:#1F1A16;border:1px solid #3A322B;color:#fff;border-radius:13px;padding:11px 12px;outline:none;font-size:10px}
-.mada-chat-input input:focus{border-color:#FF5A1F}.mada-chat-send{border:0;background:#FF5A1F;color:#fff;border-radius:12px;padding:0 14px;font-weight:900;cursor:pointer}
-.mada-chat-mini-note{text-align:center;color:#B8AEA1;font-size:8px;padding:0 8px 8px;background:#16120F}
-html[dir="ltr"] .mada-chat-launcher,body[data-lang="en"] .mada-chat-launcher{right:auto;left:22px}
-html[dir="ltr"] .mada-chat-panel,body[data-lang="en"] .mada-chat-panel{right:auto;left:22px}
+.theo-chat-panel.open{display:grid;animation:theoChatIn .18s ease-out}
+@keyframes theoChatIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.theo-chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.theo-chat-brand{display:flex;align-items:center;gap:10px}.theo-chat-avatar{width:40px;height:40px;border-radius:14px;background:#f5efe5;color:#17131c;display:grid;place-items:center;font-weight:950;font-size:18px}
+.theo-chat-brand strong{display:block;font-size:13px}.theo-chat-brand span{display:flex;align-items:center;gap:5px;margin-top:2px;color:#9f98a7;font-size:9px}
+.theo-online{width:6px;height:6px;border-radius:50%;background:#71c79c}
+.theo-chat-head-actions{display:flex;gap:6px}.theo-chat-icon-btn{border:1px solid rgba(255,255,255,.09);background:#2A231D;color:#F6EFE5;border-radius:10px;padding:7px 9px;cursor:pointer;font-size:10px}
+.theo-chat-suggest{display:flex;gap:6px;overflow:auto;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);scrollbar-width:none}
+.theo-chat-suggest::-webkit-scrollbar{display:none}.theo-chat-chip{white-space:nowrap;border:1px solid #3A322B;background:#1F1A16;color:#cfc7d4;border-radius:999px;padding:7px 10px;font-size:9px;cursor:pointer}
+.theo-chat-chip:hover{border-color:#FF5A1F;color:#fff}
+.theo-chat-messages{overflow:auto;padding:15px 13px 18px;scroll-behavior:smooth}
+.theo-msg{display:flex;margin:0 0 10px}.theo-msg.user{justify-content:flex-start}.theo-msg.bot{justify-content:flex-end}
+.theo-bubble{max-width:84%;border-radius:16px;padding:10px 12px;font-size:11px;line-height:1.75}
+.theo-msg.bot .theo-bubble{background:#2A231D;border:1px solid #29242f;border-bottom-right-radius:6px}
+.theo-msg.user .theo-bubble{background:#FF5A1F;color:#fff;border-bottom-left-radius:6px}
+.theo-chat-links{display:grid;gap:6px;margin-top:8px}.theo-chat-links a{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#221e29;border:1px solid #332d3c;color:#F6EFE5;border-radius:11px;padding:8px 10px;font-size:9px;font-weight:800}
+.theo-chat-links a:hover{border-color:#FF5A1F}.theo-chat-input{display:grid;grid-template-columns:1fr auto;gap:7px;padding:11px;border-top:1px solid rgba(255,255,255,.08);background:#16120F}
+.theo-chat-input input{min-width:0;background:#1F1A16;border:1px solid #3A322B;color:#fff;border-radius:13px;padding:11px 12px;outline:none;font-size:10px}
+.theo-chat-input input:focus{border-color:#FF5A1F}.theo-chat-send{border:0;background:#FF5A1F;color:#fff;border-radius:12px;padding:0 14px;font-weight:900;cursor:pointer}
+.theo-chat-mini-note{text-align:center;color:#B8AEA1;font-size:8px;padding:0 8px 8px;background:#16120F}
+html[dir="ltr"] .theo-chat-launcher,body[data-lang="en"] .theo-chat-launcher{right:auto;left:22px}
+html[dir="ltr"] .theo-chat-panel,body[data-lang="en"] .theo-chat-panel{right:auto;left:22px}
 @media(max-width:620px){
- .mada-chat-launcher{right:13px;bottom:74px;padding:9px}.mada-chat-launcher>span:last-child{display:none}
- .mada-chat-panel{right:10px;left:10px!important;bottom:72px;width:auto;height:min(610px,calc(100vh - 92px));border-radius:20px}
- html[dir="ltr"] .mada-chat-launcher,body[data-lang="en"] .mada-chat-launcher{left:13px;right:auto}
+ .theo-chat-launcher{right:13px;bottom:74px;padding:9px}.theo-chat-launcher>span:last-child{display:none}
+ .theo-chat-panel{right:10px;left:10px!important;bottom:72px;width:auto;height:min(610px,calc(100vh - 92px));border-radius:20px}
+ html[dir="ltr"] .theo-chat-launcher,body[data-lang="en"] .theo-chat-launcher{left:13px;right:auto}
 }
 
 
-/* === MADA v4: bilingual, trust-first, simpler registration === */
-.mada-site-lang{
+/* === THEO v4: bilingual, trust-first, simpler registration === */
+.theo-site-lang{
   display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.12);
   background:rgba(255,255,255,.045);border-radius:999px;padding:4px;white-space:nowrap
 }
-.mada-site-lang button{border:0;background:transparent;color:#CFC6BA;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
-.mada-site-lang button.active{background:#f5f0e8;color:#17131b}
-.mada-lang-floating{position:fixed;top:16px;left:16px;z-index:9997}
-html[dir="ltr"] .mada-lang-floating{left:auto;right:16px}
-.mada-trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0 20px}
-.mada-trust-item{border:1px solid var(--line,#2b2731);background:rgba(255,255,255,.025);border-radius:14px;padding:11px 12px}
-.mada-trust-item b{display:block;font-size:11px;margin-bottom:4px}.mada-trust-item span{font-size:9px;color:#CFC6BA;line-height:1.6}
-.mada-auth-note{margin:13px 0;padding:12px 13px;border:1px solid #3A322B;background:#1F1A16;border-radius:14px;font-size:10px;line-height:1.75;color:#c7c0cd}
-.mada-auth-note strong{color:#fff}
-.mada-stepbar{display:flex;gap:7px;margin:0 0 14px}.mada-step{height:4px;flex:1;background:#29242f;border-radius:999px}.mada-step.active{background:#745dde}
-.mada-role-hint{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #2b2731;font-size:9px;color:#9992a1}
-.mada-role-hint a{color:#d8ceff;font-weight:900}
-.mada-help-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mada-help-inline a{font-size:9px;color:#cfc6d8;border:1px solid #332d3a;border-radius:999px;padding:7px 10px}
-.mada-owner-guide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.mada-owner-guide .panel{margin:0}
-.mada-owner-guide .num{font-size:10px;color:#9e8fff;font-weight:900}
-.mada-clear-card{border:1px solid #302a38;background:#151219;border-radius:18px;padding:16px}
-.mada-clear-card h3{margin:0 0 7px}.mada-clear-card p{margin:0;color:#9992a1;line-height:1.75;font-size:10px}
+.theo-site-lang button{border:0;background:transparent;color:#CFC6BA;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
+.theo-site-lang button.active{background:#f5f0e8;color:#17131b}
+.theo-lang-floating{position:fixed;top:16px;left:16px;z-index:9997}
+html[dir="ltr"] .theo-lang-floating{left:auto;right:16px}
+.theo-trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0 20px}
+.theo-trust-item{border:1px solid var(--line,#2b2731);background:rgba(255,255,255,.025);border-radius:14px;padding:11px 12px}
+.theo-trust-item b{display:block;font-size:11px;margin-bottom:4px}.theo-trust-item span{font-size:9px;color:#CFC6BA;line-height:1.6}
+.theo-auth-note{margin:13px 0;padding:12px 13px;border:1px solid #3A322B;background:#1F1A16;border-radius:14px;font-size:10px;line-height:1.75;color:#c7c0cd}
+.theo-auth-note strong{color:#fff}
+.theo-stepbar{display:flex;gap:7px;margin:0 0 14px}.theo-step{height:4px;flex:1;background:#29242f;border-radius:999px}.theo-step.active{background:#745dde}
+.theo-role-hint{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #2b2731;font-size:9px;color:#9992a1}
+.theo-role-hint a{color:#d8ceff;font-weight:900}
+.theo-help-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.theo-help-inline a{font-size:9px;color:#cfc6d8;border:1px solid #332d3a;border-radius:999px;padding:7px 10px}
+.theo-owner-guide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.theo-owner-guide .panel{margin:0}
+.theo-owner-guide .num{font-size:10px;color:#9e8fff;font-weight:900}
+.theo-clear-card{border:1px solid #302a38;background:#151219;border-radius:18px;padding:16px}
+.theo-clear-card h3{margin:0 0 7px}.theo-clear-card p{margin:0;color:#9992a1;line-height:1.75;font-size:10px}
 @media(max-width:760px){
- .mada-trust-strip{grid-template-columns:1fr}.mada-owner-guide{grid-template-columns:1fr 1fr}
- .mada-site-lang.mada-lang-floating{top:8px;left:8px} html[dir="ltr"] .mada-site-lang.mada-lang-floating{right:8px}
+ .theo-trust-strip{grid-template-columns:1fr}.theo-owner-guide{grid-template-columns:1fr 1fr}
+ .theo-site-lang.theo-lang-floating{top:8px;left:8px} html[dir="ltr"] .theo-site-lang.theo-lang-floating{right:8px}
 }
-@media(max-width:480px){.mada-owner-guide{grid-template-columns:1fr}}
+@media(max-width:480px){.theo-owner-guide{grid-template-columns:1fr}}
 
-/* Larger, warmer MADA assistant */
-.mada-chat-panel{
+/* Larger, warmer THEO assistant */
+.theo-chat-panel{
  width:min(500px,calc(100vw - 26px))!important;
  height:min(720px,calc(100vh - 105px))!important;
  border-radius:28px!important;
 }
-.mada-chat-launcher{padding:13px 18px 13px 13px!important}
-.mada-chat-launcher .mada-chat-dot{width:42px!important;height:42px!important;font-size:20px!important}
-.mada-chat-head{padding:18px 19px!important}.mada-chat-avatar{width:46px!important;height:46px!important}
-.mada-chat-messages{padding:18px 16px 22px!important}.mada-bubble{font-size:12px!important;line-height:1.85!important;max-width:88%!important;padding:12px 14px!important}
-.mada-chat-input input{font-size:11px!important;padding:13px 14px!important}.mada-chat-send{padding:0 17px!important}
-.mada-chat-suggest{padding:12px 14px!important}.mada-chat-chip{font-size:10px!important;padding:8px 11px!important}
-.mada-context-tip{margin:0 14px 8px;padding:9px 11px;border:1px solid #2d2833;background:#1F1A16;border-radius:12px;color:#CFC6BA;font-size:9px;line-height:1.6}
+.theo-chat-launcher{padding:13px 18px 13px 13px!important}
+.theo-chat-launcher .theo-chat-dot{width:42px!important;height:42px!important;font-size:20px!important}
+.theo-chat-head{padding:18px 19px!important}.theo-chat-avatar{width:46px!important;height:46px!important}
+.theo-chat-messages{padding:18px 16px 22px!important}.theo-bubble{font-size:12px!important;line-height:1.85!important;max-width:88%!important;padding:12px 14px!important}
+.theo-chat-input input{font-size:11px!important;padding:13px 14px!important}.theo-chat-send{padding:0 17px!important}
+.theo-chat-suggest{padding:12px 14px!important}.theo-chat-chip{font-size:10px!important;padding:8px 11px!important}
+.theo-context-tip{margin:0 14px 8px;padding:9px 11px;border:1px solid #2d2833;background:#1F1A16;border-radius:12px;color:#CFC6BA;font-size:9px;line-height:1.6}
 @media(max-width:620px){
- .mada-chat-panel{right:8px!important;left:8px!important;width:auto!important;height:calc(100vh - 88px)!important;bottom:72px!important;border-radius:22px!important}
+ .theo-chat-panel{right:8px!important;left:8px!important;width:auto!important;height:calc(100vh - 88px)!important;bottom:72px!important;border-radius:22px!important}
 }
 
 
-/* MADA v5 — clearer journeys + friendly interaction */
-.mada-contextbar{border-bottom:1px solid var(--border,#2d2a33);background:rgba(18,17,21,.96);font-size:13px}
-.mada-contextbar .container{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mada-contextbar a{opacity:.8}
-.mada-personal-hello{margin:0 0 18px;padding:18px 20px;border:1px solid var(--border,#332f3a);border-radius:20px;background:rgba(255,255,255,.025)}
-.mada-personal-hello h2{margin:5px 0 4px;font-size:clamp(22px,3vw,32px)}
-.mada-personal-hello p{margin:0;opacity:.72}
-.mada-mood-filter{display:flex;gap:8px;overflow:auto;padding:4px 0 18px;scrollbar-width:none}
-.mada-mood-filter::-webkit-scrollbar{display:none}
-.mada-mood-filter button,.mada-save-mini,.mada-interest-grid button{border:1px solid var(--border,#3b3741);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;cursor:pointer;white-space:nowrap}
-.mada-mood-filter button.active,.mada-interest-grid button.active{background:var(--accent,#FF5A1F);border-color:transparent;color:#fff}
-.mada-save-mini{margin-top:10px;padding:8px 12px}
-.mada-live-toast{position:fixed;left:50%;bottom:24px;z-index:99999;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#17151b;color:#fff;border:1px solid #494250;border-radius:14px;padding:12px 16px;max-width:min(92vw,520px);transition:.2s}
-.mada-live-toast.show{opacity:1;transform:translate(-50%,0)}
-.mada-welcome{width:min(760px,calc(100% - 28px));margin:36px auto}
-.mada-welcome>.brand{display:inline-flex;margin-bottom:24px}
-.mada-welcome-card{border:1px solid var(--border,#37323d);border-radius:28px;padding:clamp(22px,5vw,42px);background:var(--panel,#17151b)}
-.mada-welcome-card h1{font-size:clamp(30px,6vw,52px);margin:8px 0}
-.mada-progress{height:7px;background:rgba(255,255,255,.08);border-radius:20px;margin:24px 0 8px;overflow:hidden}.mada-progress i{display:block;height:100%;background:var(--accent,#FF5A1F)}
-.mada-interest-grid{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px}
-.mada-welcome-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
-.mada-journey{display:grid;gap:10px;margin:24px 0}.mada-journey>div{display:flex;gap:14px;align-items:center;border:1px solid var(--border,#37323d);border-radius:16px;padding:14px}.mada-journey b{font-size:13px;opacity:.55}.mada-journey span{display:flex;flex-direction:column;gap:2px}.mada-journey small{opacity:.6}.mada-journey .done{opacity:.65}
-.mada-friendly-empty{margin-top:10px;opacity:.75}
-@media(max-width:600px){.mada-welcome{margin:20px auto}.mada-welcome-card{border-radius:22px}.mada-contextbar .container{padding-inline:16px}}
+/* THEO v5 — clearer journeys + friendly interaction */
+.theo-contextbar{border-bottom:1px solid var(--border,#2d2a33);background:rgba(18,17,21,.96);font-size:13px}
+.theo-contextbar .container{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.theo-contextbar a{opacity:.8}
+.theo-personal-hello{margin:0 0 18px;padding:18px 20px;border:1px solid var(--border,#332f3a);border-radius:20px;background:rgba(255,255,255,.025)}
+.theo-personal-hello h2{margin:5px 0 4px;font-size:clamp(22px,3vw,32px)}
+.theo-personal-hello p{margin:0;opacity:.72}
+.theo-mood-filter{display:flex;gap:8px;overflow:auto;padding:4px 0 18px;scrollbar-width:none}
+.theo-mood-filter::-webkit-scrollbar{display:none}
+.theo-mood-filter button,.theo-save-mini,.theo-interest-grid button{border:1px solid var(--border,#3b3741);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.theo-mood-filter button.active,.theo-interest-grid button.active{background:var(--accent,#FF5A1F);border-color:transparent;color:#fff}
+.theo-save-mini{margin-top:10px;padding:8px 12px}
+.theo-live-toast{position:fixed;left:50%;bottom:24px;z-index:99999;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#17151b;color:#fff;border:1px solid #494250;border-radius:14px;padding:12px 16px;max-width:min(92vw,520px);transition:.2s}
+.theo-live-toast.show{opacity:1;transform:translate(-50%,0)}
+.theo-welcome{width:min(760px,calc(100% - 28px));margin:36px auto}
+.theo-welcome>.brand{display:inline-flex;margin-bottom:24px}
+.theo-welcome-card{border:1px solid var(--border,#37323d);border-radius:28px;padding:clamp(22px,5vw,42px);background:var(--panel,#17151b)}
+.theo-welcome-card h1{font-size:clamp(30px,6vw,52px);margin:8px 0}
+.theo-progress{height:7px;background:rgba(255,255,255,.08);border-radius:20px;margin:24px 0 8px;overflow:hidden}.theo-progress i{display:block;height:100%;background:var(--accent,#FF5A1F)}
+.theo-interest-grid{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px}
+.theo-welcome-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.theo-journey{display:grid;gap:10px;margin:24px 0}.theo-journey>div{display:flex;gap:14px;align-items:center;border:1px solid var(--border,#37323d);border-radius:16px;padding:14px}.theo-journey b{font-size:13px;opacity:.55}.theo-journey span{display:flex;flex-direction:column;gap:2px}.theo-journey small{opacity:.6}.theo-journey .done{opacity:.65}
+.theo-friendly-empty{margin-top:10px;opacity:.75}
+@media(max-width:600px){.theo-welcome{margin:20px auto}.theo-welcome-card{border-radius:22px}.theo-contextbar .container{padding-inline:16px}}
 
-.mada-name-chip{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--border,#3b3741);border-radius:999px;font-size:13px;white-space:nowrap;opacity:.9}
+.theo-name-chip{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--border,#3b3741);border-radius:999px;font-size:13px;white-space:nowrap;opacity:.9}
 
 
-/* === MADA v6 — clarity-first UI cleanup === */
+/* === THEO v6 — clarity-first UI cleanup === */
 body{background:#f7f8fb;color:#182230}
 .top{background:rgba(255,255,255,.97);backdrop-filter:blur(10px)}
 .topin{min-height:68px}
@@ -224,37 +224,37 @@ body{background:#f7f8fb;color:#182230}
 .section{padding:48px 0}
 .section-head{align-items:center;margin-bottom:20px}
 .panel{box-shadow:none!important}
-.mada-compact-hero.hero{min-height:420px;padding:54px 0;background:linear-gradient(135deg,#111322,#26203f)}
-.mada-compact-hero .hero-content{max-width:900px;margin:auto}
-.mada-compact-hero h1{font-size:clamp(38px,6vw,64px)}
-.mada-compact-hero p{line-height:1.8}
-.mada-contextbar{background:#fff;color:#344054;border-bottom:1px solid #eaecf0}
-.mada-contextbar a{color:#475467;font-weight:700}
-.mada-name-chip{background:#f9fafb;color:#344054;border-color:#eaecf0;opacity:1}
+.theo-compact-hero.hero{min-height:420px;padding:54px 0;background:linear-gradient(135deg,#111322,#26203f)}
+.theo-compact-hero .hero-content{max-width:900px;margin:auto}
+.theo-compact-hero h1{font-size:clamp(38px,6vw,64px)}
+.theo-compact-hero p{line-height:1.8}
+.theo-contextbar{background:#fff;color:#344054;border-bottom:1px solid #eaecf0}
+.theo-contextbar a{color:#475467;font-weight:700}
+.theo-name-chip{background:#f9fafb;color:#344054;border-color:#eaecf0;opacity:1}
 
 /* Clean setup / welcome */
-.mada-clean-page{background:#f7f8fb;color:#182230}
-.mada-setup-label{font-size:13px;color:#667085;font-weight:700}
-.mada-setup-shell{width:min(760px,calc(100% - 28px));margin:48px auto 72px}
-.mada-setup-card{background:#fff;border:1px solid #eaecf0;border-radius:24px;padding:clamp(24px,5vw,44px);box-shadow:0 18px 50px rgba(16,24,40,.06)}
-.mada-setup-status{display:inline-flex;color:#127C78;background:#f4f3ff;border:1px solid #e9d7fe;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800}
-.mada-setup-card h1{margin:18px 0 8px;font-size:clamp(32px,5vw,48px);color:#101828}
-.mada-setup-lead{margin:0;color:#667085;font-size:16px;line-height:1.8}
-.mada-setup-progress{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 8px}
-.mada-setup-progress span{height:6px;border-radius:999px;background:#eaecf0}
-.mada-setup-progress span.done{background:#127C78}
-.mada-step-caption{font-size:12px;color:#98a2b3}
-.mada-setup-section{margin-top:30px}
-.mada-setup-section h2{margin:0 0 6px;font-size:20px;color:#101828}
-.mada-setup-section p{margin:0 0 16px;color:#667085;font-size:14px}
-.mada-interest-grid.clean{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.mada-interest-grid.clean button{white-space:normal;text-align:right;min-height:50px;border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:13px;padding:12px 14px;font-weight:700}
-.mada-interest-grid.clean button:hover{border-color:#9e77ed}
-.mada-interest-grid.clean button.active{background:#f4f3ff;border-color:#7f56d9;color:#53389e}
-.mada-setup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-.mada-setup-actions .btn{min-width:170px}
-.mada-setup-note{margin-top:22px;padding:14px 16px;border-radius:14px;background:#f9fafb;border:1px solid #eaecf0;color:#667085;line-height:1.75;font-size:13px}
-.mada-setup-note strong{color:#344054}
+.theo-clean-page{background:#f7f8fb;color:#182230}
+.theo-setup-label{font-size:13px;color:#667085;font-weight:700}
+.theo-setup-shell{width:min(760px,calc(100% - 28px));margin:48px auto 72px}
+.theo-setup-card{background:#fff;border:1px solid #eaecf0;border-radius:24px;padding:clamp(24px,5vw,44px);box-shadow:0 18px 50px rgba(16,24,40,.06)}
+.theo-setup-status{display:inline-flex;color:#127C78;background:#f4f3ff;border:1px solid #e9d7fe;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800}
+.theo-setup-card h1{margin:18px 0 8px;font-size:clamp(32px,5vw,48px);color:#101828}
+.theo-setup-lead{margin:0;color:#667085;font-size:16px;line-height:1.8}
+.theo-setup-progress{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 8px}
+.theo-setup-progress span{height:6px;border-radius:999px;background:#eaecf0}
+.theo-setup-progress span.done{background:#127C78}
+.theo-step-caption{font-size:12px;color:#98a2b3}
+.theo-setup-section{margin-top:30px}
+.theo-setup-section h2{margin:0 0 6px;font-size:20px;color:#101828}
+.theo-setup-section p{margin:0 0 16px;color:#667085;font-size:14px}
+.theo-interest-grid.clean{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theo-interest-grid.clean button{white-space:normal;text-align:right;min-height:50px;border:1px solid #d0d5dd;background:#fff;color:#344054;border-radius:13px;padding:12px 14px;font-weight:700}
+.theo-interest-grid.clean button:hover{border-color:#9e77ed}
+.theo-interest-grid.clean button.active{background:#f4f3ff;border-color:#7f56d9;color:#53389e}
+.theo-setup-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.theo-setup-actions .btn{min-width:170px}
+.theo-setup-note{margin-top:22px;padding:14px 16px;border-radius:14px;background:#f9fafb;border:1px solid #eaecf0;color:#667085;line-height:1.75;font-size:13px}
+.theo-setup-note strong{color:#344054}
 
 /* Applications / requests page: less dashboard-like */
 .offers-toolbar{background:#fff!important;border:1px solid #eaecf0!important;border-radius:16px!important;padding:12px!important}
@@ -272,21 +272,21 @@ body{background:#f7f8fb;color:#182230}
 .acceptance-note{background:#ecfdf3!important;color:#067647!important;border-color:#abefc6!important}
 
 /* Keep chat useful but visually secondary */
-.mada-chat-panel{width:min(430px,calc(100vw - 26px))!important;height:min(650px,calc(100vh - 110px))!important}
-.mada-chat-launcher{transform:scale(.94);transform-origin:bottom right}
+.theo-chat-panel{width:min(430px,calc(100vw - 26px))!important;height:min(650px,calc(100vh - 110px))!important}
+.theo-chat-launcher{transform:scale(.94);transform-origin:bottom right}
 
 @media(max-width:760px){
   .nav{display:none}
-  .mada-setup-shell{margin:24px auto 48px}
-  .mada-interest-grid.clean{grid-template-columns:1fr}
-  .mada-setup-actions .btn{width:100%}
-  .mada-compact-hero.hero{min-height:auto;padding:44px 0}
+  .theo-setup-shell{margin:24px auto 48px}
+  .theo-interest-grid.clean{grid-template-columns:1fr}
+  .theo-setup-actions .btn{width:100%}
+  .theo-compact-hero.hero{min-height:auto;padding:44px 0}
   .section{padding:38px 0}
 }
 
 
 /* =========================================================
-   MADA v7 — Mobile-first clarity & button redesign
+   THEO v7 — Mobile-first clarity & button redesign
    ========================================================= */
 
 *{box-sizing:border-box}
@@ -306,7 +306,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
 .nav{gap:4px!important}
 .nav a{padding:9px 10px!important;border-radius:9px!important;color:#475467!important;font-size:13px!important}
 .nav a:hover{background:#f6f7f9!important;color:#172033!important}
-.mada-name-chip{background:#f8f9fb!important;border:1px solid #e6e8ee!important;color:#475467!important;padding:8px 10px!important}
+.theo-name-chip{background:#f8f9fb!important;border:1px solid #e6e8ee!important;color:#475467!important;padding:8px 10px!important}
 
 /* Button system */
 .btn{
@@ -333,7 +333,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
 .btn.light:hover{background:#f8f9fb!important;border-color:#c7ccd6!important}
 
 /* Hero: shorter, cleaner, less theatrical */
-.hero,.mada-compact-hero.hero{
+.hero,.theo-compact-hero.hero{
   min-height:auto!important;
   padding:58px 0 48px!important;
   background:#151526!important;
@@ -400,7 +400,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
 .offer-body .muted{line-height:1.65!important;font-size:13px!important}
 .badge,.tag{border-radius:999px!important;font-size:11px!important}
 .value,.locked,.deliverable-summary{border-radius:12px!important}
-.mada-save-mini{
+.theo-save-mini{
   border-radius:10px!important;
   min-height:38px!important;
   padding:8px 11px!important;
@@ -423,7 +423,7 @@ input,select,textarea{
 table{max-width:100%}
 
 /* Chat: secondary, never covers primary action */
-.mada-chat-launcher{
+.theo-chat-launcher{
   width:50px!important;height:50px!important;
   min-width:50px!important;min-height:50px!important;
   padding:0!important;border-radius:15px!important;
@@ -431,43 +431,43 @@ table{max-width:100%}
   right:16px!important;bottom:18px!important;
   box-shadow:0 8px 22px rgba(60,43,140,.22)!important;
 }
-.mada-chat-launcher>span:last-child{display:none!important}
-.mada-chat-launcher .mada-chat-dot{width:auto!important;height:auto!important;background:transparent!important;box-shadow:none!important}
-.mada-chat-panel{right:14px!important;bottom:78px!important}
+.theo-chat-launcher>span:last-child{display:none!important}
+.theo-chat-launcher .theo-chat-dot{width:auto!important;height:auto!important;background:transparent!important;box-shadow:none!important}
+.theo-chat-panel{right:14px!important;bottom:78px!important}
 
 /* Mobile menu */
-.mada-mobile-menu-btn{
+.theo-mobile-menu-btn{
   display:none;width:42px;height:42px;border:1px solid #e1e4ea;background:#fff;border-radius:10px;
   padding:10px;align-items:center;justify-content:center;flex-direction:column;gap:4px;cursor:pointer
 }
-.mada-mobile-menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:#172033}
-.mada-mobile-overlay{
+.theo-mobile-menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:#172033}
+.theo-mobile-overlay{
   position:fixed;inset:0;background:rgba(15,19,30,.38);z-index:1000;display:none;align-items:flex-start;justify-content:flex-end
 }
-.mada-mobile-overlay.open{display:flex}
-.mada-mobile-sheet{
+.theo-mobile-overlay.open{display:flex}
+.theo-mobile-sheet{
   width:min(86vw,340px);height:100%;background:#fff;padding:18px;box-shadow:-18px 0 40px rgba(15,23,42,.13)
 }
-.mada-sheet-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #eceef2}
-.mada-sheet-close{width:38px;height:38px;border:0;background:#f5f6f8;border-radius:10px;font-size:24px;color:#344054}
-.mada-sheet-links{display:grid;gap:5px;padding-top:12px}
-.mada-sheet-links a,.mada-sheet-links button,.mada-sheet-links .mada-sheet-action{
+.theo-sheet-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #eceef2}
+.theo-sheet-close{width:38px;height:38px;border:0;background:#f5f6f8;border-radius:10px;font-size:24px;color:#344054}
+.theo-sheet-links{display:grid;gap:5px;padding-top:12px}
+.theo-sheet-links a,.theo-sheet-links button,.theo-sheet-links .theo-sheet-action{
   width:100%;min-height:46px;display:flex;align-items:center;justify-content:flex-start;
   padding:0 13px;border-radius:10px;border:0;background:#fff;color:#344054;font-weight:700
 }
-.mada-sheet-links a:hover{background:#f6f7f9}
-body.mada-menu-open{overflow:hidden}
+.theo-sheet-links a:hover{background:#f6f7f9}
+body.theo-menu-open{overflow:hidden}
 
 /* Creator bottom navigation */
-.mada-bottom-nav{display:none}
+.theo-bottom-nav{display:none}
 
 /* Personalization block: quieter */
-.mada-personal-hello{
+.theo-personal-hello{
   border:0!important;border-radius:0!important;background:transparent!important;
   padding:0!important;margin:0 0 18px!important
 }
-.mada-personal-hello h2{font-size:24px!important}
-.mada-mood-filter button{border-radius:10px!important;padding:9px 12px!important}
+.theo-personal-hello h2{font-size:24px!important}
+.theo-mood-filter button{border-radius:10px!important;padding:9px 12px!important}
 
 /* ---- Tablet ---- */
 @media(max-width:980px){
@@ -486,10 +486,10 @@ body.mada-menu-open{overflow:hidden}
   .brand{margin-inline-end:auto}
   .brand .mark{width:34px!important;height:34px!important}
   .brand strong{font-size:17px!important}
-  .topin>.nav,.topin>.btn,.topin>.mada-name-chip,.topin>.mada-site-lang{display:none!important}
-  .mada-mobile-menu-btn{display:flex!important}
+  .topin>.nav,.topin>.btn,.topin>.theo-name-chip,.topin>.theo-site-lang{display:none!important}
+  .theo-mobile-menu-btn{display:flex!important}
 
-  .hero,.mada-compact-hero.hero{
+  .hero,.theo-compact-hero.hero{
     padding:36px 0 30px!important;
     border-radius:0!important
   }
@@ -534,28 +534,28 @@ body.mada-menu-open{overflow:hidden}
   .btn.full{width:100%!important}
 
   /* creator areas: use bottom nav instead of crowded top nav */
-  .mada-bottom-nav{
+  .theo-bottom-nav{
     position:fixed;display:grid;grid-template-columns:repeat(5,1fr);
     left:8px;right:8px;bottom:8px;z-index:850;background:rgba(255,255,255,.97);
     border:1px solid #e4e7ec;border-radius:16px;padding:6px;
     box-shadow:0 10px 28px rgba(16,24,40,.12);backdrop-filter:blur(10px)
   }
-  .mada-bottom-nav a{
+  .theo-bottom-nav a{
     min-width:0;text-decoration:none;color:#667085;display:flex;flex-direction:column;align-items:center;
     justify-content:center;gap:2px;min-height:48px;border-radius:10px
   }
-  .mada-bottom-nav a.active{background:#f1efff;color:#5b3fd2}
-  .mada-bottom-nav span{font-size:18px;line-height:1}
-  .mada-bottom-nav small{font-size:10px;font-weight:700}
-  body.has-mada-bottom-nav{padding-bottom:78px}
-  body.has-mada-bottom-nav .mada-chat-launcher{bottom:88px!important}
+  .theo-bottom-nav a.active{background:#f1efff;color:#5b3fd2}
+  .theo-bottom-nav span{font-size:18px;line-height:1}
+  .theo-bottom-nav small{font-size:10px;font-weight:700}
+  body.has-theo-bottom-nav{padding-bottom:78px}
+  body.has-theo-bottom-nav .theo-chat-launcher{bottom:88px!important}
 
-  .mada-chat-launcher{right:12px!important;bottom:12px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border-radius:14px!important}
-  .mada-chat-panel{left:10px!important;right:10px!important;bottom:68px!important;width:auto!important;height:min(590px,calc(100% - 92px))!important;border-radius:18px!important}
+  .theo-chat-launcher{right:12px!important;bottom:12px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;border-radius:14px!important}
+  .theo-chat-panel{left:10px!important;right:10px!important;bottom:68px!important;width:auto!important;height:min(590px,calc(100% - 92px))!important;border-radius:18px!important}
 
-  .mada-contextbar{display:none!important}
-  .mada-personal-hello h2{font-size:22px!important}
-  .mada-mood-filter{margin-inline:-2px}
+  .theo-contextbar{display:none!important}
+  .theo-personal-hello h2{font-size:22px!important}
+  .theo-mood-filter{margin-inline:-2px}
 
   /* No accidental horizontal overflow from dashboards */
   .dashboard-grid,.stats-grid,.split,.two-col,.three-col{
@@ -569,8 +569,8 @@ body.mada-menu-open{overflow:hidden}
   .container{width:calc(100% - 22px)!important}
   .hero h1{font-size:31px!important}
   .hero-actions{grid-template-columns:1fr!important}
-  .mada-bottom-nav small{font-size:9px}
-  .mada-bottom-nav{left:5px;right:5px;bottom:5px}
+  .theo-bottom-nav small{font-size:9px}
+  .theo-bottom-nav{left:5px;right:5px;bottom:5px}
   .offer-body{padding:13px!important}
 }
 
@@ -625,10 +625,10 @@ select option:checked {
 }
 
 /* Guide cards: bright, calm and high-contrast instead of dark panels. */
-.mada-clear-card,
-.mada-owner-guide .mada-clear-card,
-.how-it-works .mada-clear-card,
-.platform-guide .mada-clear-card {
+.theo-clear-card,
+.theo-owner-guide .theo-clear-card,
+.how-it-works .theo-clear-card,
+.platform-guide .theo-clear-card {
   background: #FFF6F1 !important;
   color: #16120F !important;
   border: 1.5px solid #E9D6B8 !important;
@@ -636,24 +636,24 @@ select option:checked {
   border-radius: 18px !important;
   box-shadow: 0 8px 24px rgba(22, 18, 15, .045) !important;
 }
-.mada-clear-card h1,
-.mada-clear-card h2,
-.mada-clear-card h3,
-.mada-clear-card h4,
-.mada-owner-guide .mada-clear-card h3 {
+.theo-clear-card h1,
+.theo-clear-card h2,
+.theo-clear-card h3,
+.theo-clear-card h4,
+.theo-owner-guide .theo-clear-card h3 {
   color: #16120F !important;
 }
-.mada-clear-card p,
-.mada-owner-guide .mada-clear-card p {
+.theo-clear-card p,
+.theo-owner-guide .theo-clear-card p {
   color: #4A433D !important;
 }
-.mada-clear-card .eyebrow,
-.mada-clear-card > span,
-.mada-clear-card .num {
+.theo-clear-card .eyebrow,
+.theo-clear-card > span,
+.theo-clear-card .num {
   color: #127C78 !important;
   font-weight: 700 !important;
 }
-.mada-clear-card.done-step {
+.theo-clear-card.done-step {
   background: #FFFFFF !important;
   border-color: #E9D6B8 !important;
 }
@@ -706,7 +706,7 @@ a.brand.theo-brand,
 }
 .brand::before,.brand::after,.brand-logo::before,.brand-logo::after,.the-o-logo::before,.the-o-logo::after,
 .sidebar-brand::before,.sidebar-brand::after,.navbar-brand::before,.navbar-brand::after{content:none!important;display:none!important;}
-.brand .the-o-symbol,.brand-logo .the-o-symbol,.the-o-logo .the-o-symbol,.mada-chat-avatar .the-o-symbol{display:block;width:48px;height:48px;flex:0 0 48px;overflow:visible;filter:none!important;box-shadow:none!important;}
+.brand .the-o-symbol,.brand-logo .the-o-symbol,.the-o-logo .the-o-symbol,.theo-chat-avatar .the-o-symbol{display:block;width:48px;height:48px;flex:0 0 48px;overflow:visible;filter:none!important;box-shadow:none!important;}
 .sidebar .brand .mark.the-o-sidebar-mark{width:48px;height:48px;min-width:48px;min-height:48px;padding:0!important;background:transparent!important;color:inherit!important;display:grid;place-items:center;}
 .sidebar .brand .the-o-sidebar-mark .the-o-symbol{width:48px;height:48px;display:block;}
 .sidebar .brand{color:var(--theo-cream)!important;align-items:center;}
@@ -722,13 +722,16 @@ select option:hover,select option:checked,.searchbar select option:hover,.search
 .sidebar::-webkit-scrollbar,.sidenav::-webkit-scrollbar,.admin-sidebar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
 
 /* Assistant launcher/FAB stays away from the right-hand dashboard sidebar. */
-@media(min-width:768px){.mada-chat-launcher,.assistbtn{left:24px!important;right:auto!important;bottom:24px!important;}body:has(.dashboard) .mada-chat-launcher{left:24px!important;right:auto!important;bottom:24px!important;}}
+@media(min-width:768px){.theo-chat-launcher,.assistbtn{left:24px!important;right:auto!important;bottom:24px!important;}body:has(.dashboard) .theo-chat-launcher{left:24px!important;right:auto!important;bottom:24px!important;}}
 
 /* Keep mobile bottom navigation clear of the home indicator and page content. */
-@media(max-width:767px){body.has-mada-bottom-nav{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;}body.has-mada-bottom-nav .content{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;}}
+@media(max-width:767px){body.has-theo-bottom-nav{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;}body.has-theo-bottom-nav .content{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;}}
 
 /* Warm readable card defaults for guide/how-it-works and matching light panels. */
-.how-it-works .mada-clear-card,.platform-guide .mada-clear-card,.how-it-works .step-card,.platform-guide .step-card{background:#FFF6F1!important;color:var(--theo-ink)!important;border:1.5px solid var(--theo-sand)!important;border-top:4px solid var(--theo-orange)!important;box-shadow:0 8px 22px rgba(22,18,15,.06)!important;}
-.how-it-works .mada-clear-card h1,.how-it-works .mada-clear-card h2,.how-it-works .mada-clear-card h3,.platform-guide .mada-clear-card h1,.platform-guide .mada-clear-card h2,.platform-guide .mada-clear-card h3,.how-it-works .step-card h1,.how-it-works .step-card h2,.how-it-works .step-card h3,.platform-guide .step-card h1,.platform-guide .step-card h2,.platform-guide .step-card h3{color:var(--theo-ink)!important;}
-.how-it-works .mada-clear-card p,.platform-guide .mada-clear-card p,.how-it-works .step-card p,.platform-guide .step-card p{color:var(--theo-warm-gray)!important;}
-.mada-chat-avatar{display:grid;place-items:center;background:#16120F!important;border-radius:50%;overflow:hidden;}
+.how-it-works .theo-clear-card,.platform-guide .theo-clear-card,.how-it-works .step-card,.platform-guide .step-card{background:#FFF6F1!important;color:var(--theo-ink)!important;border:1.5px solid var(--theo-sand)!important;border-top:4px solid var(--theo-orange)!important;box-shadow:0 8px 22px rgba(22,18,15,.06)!important;}
+.how-it-works .theo-clear-card h1,.how-it-works .theo-clear-card h2,.how-it-works .theo-clear-card h3,.platform-guide .theo-clear-card h1,.platform-guide .theo-clear-card h2,.platform-guide .theo-clear-card h3,.how-it-works .step-card h1,.how-it-works .step-card h2,.how-it-works .step-card h3,.platform-guide .step-card h1,.platform-guide .step-card h2,.platform-guide .step-card h3{color:var(--theo-ink)!important;}
+.how-it-works .theo-clear-card p,.platform-guide .theo-clear-card p,.how-it-works .step-card p,.platform-guide .step-card p{color:var(--theo-warm-gray)!important;}
+.theo-chat-avatar{display:grid;place-items:center;background:#16120F!important;border-radius:50%;overflow:hidden;}
+
+/* Step indicators (01 / 02): larger and easier to read; colours unchanged */
+.theo-owner-guide .theo-clear-card .num{font-size:15px!important;font-weight:800!important;letter-spacing:.2px;display:inline-block;margin-bottom:6px}

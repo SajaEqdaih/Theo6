@@ -1,14 +1,14 @@
 /**
  * The O — public search page (search.html)
- * Live results + city/category filters from MadaDB (data-service.js).
+ * Live results + city/category filters from TheoDB (data-service.js).
  * Shareable via ?q= &city= &cat=
  */
 (function () {
   "use strict";
   document.addEventListener("DOMContentLoaded", function () {
     var grid = document.getElementById("searchGrid");
-    if (!grid || !window.MadaDB || !window.TheOOffers) return;
-    var U = MadaDB.util;
+    if (!grid || !window.TheoDB || !window.TheOOffers) return;
+    var U = TheoDB.util;
     var input = document.getElementById("searchInput");
     var cityBox = document.getElementById("searchCityFilters");
     var catBox = document.getElementById("searchCatFilters");
@@ -22,9 +22,10 @@
     function chip(attr, val, label, on) {
       return '<button type="button" class="filter-chip' + (on ? " active" : "") + '" data-' + attr + '="' + U.escapeHtml(val) + '" aria-pressed="' + (on ? "true" : "false") + '">' + U.escapeHtml(label) + "</button>";
     }
+    var cityList = U.CITIES;
     function drawFilters() {
       cityBox.innerHTML = chip("city", "all", isEn() ? "All cities" : "كل المدن", state.city === "all") +
-        U.CITIES.map(function (c) { return chip("city", c.ar, isEn() ? c.en : c.ar, state.city === c.ar); }).join("");
+        cityList.map(function (c) { return chip("city", c.ar, isEn() ? c.en : c.ar, state.city === c.ar); }).join("");
       catBox.innerHTML = Object.keys(U.CATEGORIES).map(function (k) {
         return chip("cat", k, U.categoryLabel(k), state.cat === k);
       }).join("");
@@ -32,8 +33,10 @@
     function active() { return !!(state.q.trim() || state.city !== "all" || state.cat !== "all"); }
     function render() {
       var my = ++seq;
-      MadaDB.getOffers({ publicOnly: true, search: state.q, city: state.city, category: state.cat }).then(function (list) {
+      grid.setAttribute("aria-busy", "true");
+      TheoDB.getOffers({ publicOnly: true, search: state.q, city: state.city, category: state.cat }).then(function (list) {
         if (my !== seq) return;
+        grid.setAttribute("aria-busy", "false");
         TheOOffers.renderCards(grid, list);
         grid.classList.toggle("hidden", !list.length);
         countEl.textContent = isEn() ? (list.length + (list.length === 1 ? " opportunity" : " opportunities")) : (list.length === 1 ? "فرصة واحدة" : list.length + " فرص");
@@ -50,6 +53,11 @@
           if (state.cat !== "all") p.set("cat", state.cat);
           history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
         }
+      }).catch(function () {
+        if (my !== seq) return;
+        grid.classList.add("hidden");
+        emptyEl.innerHTML = '<p class="muted">' + (isEn() ? "Couldn't load opportunities. Check your connection and try again." : "تعذّر تحميل الفرص. تحقق من الاتصال ثم حاول مرة أخرى.") + '</p><button type="button" class="btn violet" data-retry-load>' + (isEn() ? "Retry" : "إعادة المحاولة") + "</button>";
+        emptyEl.classList.remove("hidden");
       });
     }
     function sync() { drawFilters(); if (input.value !== state.q) input.value = state.q; render(); }
@@ -65,8 +73,11 @@
     });
     emptyEl.addEventListener("click", function (e) {
       if (e.target.closest("[data-reset-filters]")) { state = { q: "", city: "all", cat: "all" }; sync(); }
+      if (e.target.closest("[data-retry-load]")) render();
     });
-    document.addEventListener("mada-language-change", sync);
+    document.addEventListener("theo-language-change", sync);
     sync();
+    // City chips come from the database (active cities only); the built-in list is the offline fallback.
+    if (TheoDB.publicCities) TheoDB.publicCities().then(function (rows) { if (rows && rows.length) { cityList = rows.map(function (c) { return { ar: c.name_ar, en: c.name_en }; }); drawFilters(); } }).catch(function () {});
   });
 })();

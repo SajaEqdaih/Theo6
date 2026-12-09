@@ -62,7 +62,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -118,26 +118,14 @@
        </small>
 </div>
 <div class="stat">
-<strong>
-        5.2K
-       </strong>
-<p>
-        مشاهدات
-       </p>
-<small>
-        +23%
-       </small>
+<strong id="statCompleted">0</strong>
+<p>تعاونات مكتملة</p>
+<small id="statCompletedNote">—</small>
 </div>
 <div class="stat">
-<strong>
-        14.8%
-       </strong>
-<p>
-        معدل التحويل
-       </p>
-<small>
-        فتح → تقديم
-       </small>
+<strong id="statAcceptRate">—</strong>
+<p>نسبة القبول</p>
+<small>مقبول من إجمالي المتقدمين</small>
 </div>
 </div>
 <div class="grid cols2" style="margin-top:18px">
@@ -145,26 +133,14 @@
 <h2>
         أفضل عرض
        </h2>
-<strong>
-        تجربة عشاء خاصة
-       </strong>
-<p class="muted">
-        1,420 مشاهدة · 92 طلبًا
-       </p>
+<strong id="bestOfferTitle" data-i18n-skip>—</strong>
+<p class="muted" id="bestOfferMeta">لا توجد طلبات بعد.</p>
 </div>
 <div class="panel">
 <h2>
-        مصدر الدخول
-       </h2>
-<p>
-        بحث مباشر 62%
-       </p>
-<p>
-        واتساب 21%
-       </p>
-<p>
-        مباشر 17%
-       </p>
+ حالة الطلبات
+ </h2>
+<div id="statusBreakdown"><p class="muted">لا توجد طلبات بعد.</p></div>
 </div>
 </div>
 </main>
@@ -172,9 +148,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -183,12 +159,30 @@
 <script src="assets/js/ui-kit.js"></script>
 <script>
 (function(){
-  MadaDB.getBusinessStats(MadaSession.currentBusinessUid()).then(function(stats){
-    MadaUI.animateCount(document.getElementById("statActiveOffers"), stats.activeOffers || 0);
-    MadaUI.animateCount(document.getElementById("statApplicants"), stats.totalApplicants || 0);
-    document.getElementById("statAccepted").textContent = stats.accepted + " مقبول من أصل " + stats.totalApplicants;
-  });
+  var U = TheoDB.util, esc = U.escapeHtml, uid = TheoSession.currentBusinessUid(), L = function(a,e){ return U.lang()==="en" ? e : a; };
+  var ST = { pending:["بانتظار المراجعة","Pending review"], negotiating:["قيد التفاوض","Negotiating"], accepted:["مقبول","Accepted"], confirmed:["مؤكد","Confirmed"], in_progress:["قيد التنفيذ","In progress"], in_review:["بانتظار مراجعة الإثبات","Proof under review"], completed:["مكتمل","Completed"], rejected:["مرفوض","Rejected"], cancelled:["ملغي","Cancelled"] };
+  function load(){
+    Promise.all([ TheoDB.getBusinessStats(uid), TheoDB.getBusinessApplications(uid) ]).then(function(r){
+      var stats = r[0], apps = r[1] || [];
+      TheoUI.animateCount(document.getElementById("statActiveOffers"), stats.activeOffers || 0);
+      TheoUI.animateCount(document.getElementById("statApplicants"), stats.totalApplicants || 0);
+      document.getElementById("statAccepted").textContent = stats.accepted + " مقبول من أصل " + stats.totalApplicants;
+      TheoUI.animateCount(document.getElementById("statCompleted"), stats.completed || 0);
+      document.getElementById("statCompletedNote").textContent = stats.avgRating ? (L("متوسط التقييم ","Avg. rating ") + stats.avgRating) : L("لا تقييمات بعد","No ratings yet");
+      document.getElementById("statAcceptRate").textContent = stats.totalApplicants ? Math.round(stats.accepted / stats.totalApplicants * 100) + "%" : "—";
+      // best offer = the one with the most applications
+      var per = {}, titles = {};
+      apps.forEach(function(a){ if(!a.offer) return; per[a.offer.offerId] = (per[a.offer.offerId]||0) + 1; titles[a.offer.offerId] = U.pick(a.offer,"title"); });
+      var top = Object.keys(per).sort(function(x,y){ return per[y]-per[x]; })[0];
+      document.getElementById("bestOfferTitle").textContent = top ? titles[top] : "—";
+      document.getElementById("bestOfferMeta").textContent = top ? (per[top] + L(" طلبًا"," application(s)")) : L("لا توجد طلبات بعد.","No applications yet.");
+      var cnt = {}; apps.forEach(function(a){ cnt[a.status] = (cnt[a.status]||0) + 1; });
+      var keys = Object.keys(cnt);
+      document.getElementById("statusBreakdown").innerHTML = keys.length ? keys.map(function(k){ var x = ST[k] || [k,k]; return '<p data-i18n-skip>'+esc(L(x[0],x[1]))+' '+cnt[k]+'</p>'; }).join("") : '<p class="muted">'+L("لا توجد طلبات بعد.","No applications yet.")+'</p>';
+    }).catch(function(){ document.getElementById("statusBreakdown").innerHTML = '<p class="muted">'+L("تعذّر تحميل الإحصاءات.","Couldn't load the statistics.")+'</p>'; });
+  }
+  document.addEventListener("theo-language-change", load); load();
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

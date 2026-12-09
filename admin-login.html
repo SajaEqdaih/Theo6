@@ -43,13 +43,19 @@
       </label>
 <input required="" type="password" id="adminPass" autocomplete="current-password"/>
 </div>
-<div class="field">
-<label>
-       رمز 2FA
-      </label>
-<input/>
+<div id="adminMfaBox" hidden>
+<p class="muted" id="adminMfaIntro"></p>
+<div id="adminMfaSetup" hidden>
+<img id="adminMfaQr" alt="QR" width="180" height="180" style="display:block;margin:8px auto;background:#fff;border-radius:12px"/>
+<p class="muted">لا تستطيع المسح؟ أدخل هذا المفتاح يدويًا:</p>
+<p dir="ltr" id="adminMfaSecret" style="word-break:break-all;font-family:monospace;user-select:all"></p>
 </div>
-<button class="btn violet full">
+<div class="field">
+<label for="adminCode">رمز 2FA</label>
+<input id="adminCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr"/>
+</div>
+</div>
+<button class="btn violet full" id="adminLoginBtn">
       متابعة
      </button>
 </form>
@@ -57,9 +63,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -67,23 +73,44 @@
 <script src="assets/js/data-service.js"></script>
 <script>
 (function(){
-  var busy=false;
+  var busy=false, step="password", factorId=null;
+  var $=function(id){return document.getElementById(id);};
+  function done(){ TheoUI.toast("تم تسجيل الدخول بنجاح","success"); setTimeout(function(){ location.href="admin-overview.html"; },400); }
+  function reset(){ step="password"; factorId=null; $("adminMfaBox").hidden=true; $("adminMfaSetup").hidden=true; $("adminCode").value=""; $("adminLoginBtn").textContent="متابعة"; $("adminEmail").disabled=false; $("adminPass").disabled=false; }
+  function showCode(setup){
+    step="code"; $("adminMfaBox").hidden=false; $("adminEmail").disabled=true; $("adminPass").disabled=true; $("adminLoginBtn").textContent="تحقق";
+    $("adminMfaIntro").textContent=setup?"أول دخول: افتح تطبيق المصادقة (Google Authenticator أو Microsoft Authenticator)، امسح الرمز، ثم أدخل الرمز المكوّن من 6 أرقام لتفعيل الحماية.":"أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.";
+    $("adminCode").focus();
+  }
   document.getElementById("adminLoginForm").addEventListener("submit",function(e){
     e.preventDefault(); if(busy) return;
-    var email=document.getElementById("adminEmail").value.trim(), pass=document.getElementById("adminPass").value;
-    if(!email||!pass){ MadaUI.toast("الرجاء تعبئة البيانات","warning"); return; }
+    if(step==="code"){
+      var code=$("adminCode").value.replace(/\s/g,"");
+      if(!/^\d{6}$/.test(code)){ TheoUI.toast("أدخل رمزًا من 6 أرقام","warning"); return; }
+      busy=true;
+      TheoDB.auth.mfaVerify(factorId,code).then(function(){ busy=false; done(); }).catch(function(err){ busy=false; TheoUI.toast(TheoAuthApi.errorMessage(err),"error"); $("adminCode").select(); });
+      return;
+    }
+    var email=$("adminEmail").value.trim(), pass=$("adminPass").value;
+    if(!email||!pass){ TheoUI.toast("الرجاء تعبئة البيانات","warning"); return; }
     busy=true;
-    MadaDB.auth.signIn(email,pass).then(function(p){
-      document.getElementById("adminPass").value="";
+    TheoDB.auth.signIn(email,pass).then(function(p){
+      $("adminPass").value="";
       // The role comes from the database; there is no way to become admin from the browser.
-      if(!p||p.role!=="admin"){ return MadaDB.auth.signOut().then(function(){ MadaSession.clearCache(); throw Object.assign(new Error("not admin"),{code:"FORBIDDEN"}); }); }
-      MadaUI.toast("تم تسجيل الدخول بنجاح","success");
-      setTimeout(function(){ location.href="admin-overview.html"; },400);
-    }).catch(function(err){ busy=false; MadaUI.toast(MadaAuthApi.errorMessage(err),"error"); });
+      if(!p||p.role!=="admin"){ return TheoDB.auth.signOut().then(function(){ TheoSession.clearCache(); throw Object.assign(new Error("not admin"),{code:"FORBIDDEN"}); }); }
+      return TheoDB.auth.mfaState().then(function(st){
+        busy=false;
+        if(!st.supported){ TheoUI.toast("تنبيه: المصادقة الثنائية غير متاحة حاليًا. فعّلها في إعدادات Supabase.","warning"); done(); return; }
+        if(st.level==="aal2"){ done(); return; }
+        if(st.enrolled){ factorId=st.factorId; showCode(false); return; }
+        return TheoDB.auth.mfaEnroll().then(function(en){ factorId=en.factorId; $("adminMfaQr").src=en.qr; $("adminMfaSecret").textContent=en.secret; $("adminMfaSetup").hidden=false; showCode(true); })
+          .catch(function(err){ if(err&&err.code==="MFA_UNAVAILABLE"){ TheoUI.toast("تنبيه: المصادقة الثنائية غير مفعّلة في إعدادات Supabase. فعّلها ثم أعد الدخول.","warning"); done(); } else throw err; });
+      });
+    }).catch(function(err){ busy=false; reset(); TheoUI.toast(TheoAuthApi.errorMessage(err),"error"); });
   });
 })();
 </script>
 
 <script src="assets/js/ui-kit.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

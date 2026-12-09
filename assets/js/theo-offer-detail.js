@@ -3,7 +3,7 @@
  * Used by offer-guest.html?id=N (public) and influencer-offer.html?id=N (creator).
  * Accepts either the public number (?id=1) or the internal offerId (?id=off_1001).
  *
- * Applications are created through MadaDB.createApplication (apply_to_offer() in the database).
+ * Applications are created through TheoDB.createApplication (apply_to_offer() in the database).
  */
 (function () {
   "use strict";
@@ -11,8 +11,8 @@
   var IS_CREATOR_PAGE = PAGE === "influencer-offer.html";
 
   function $(id) { return document.getElementById(id); }
-  function L(ar, en) { return MadaDB.util.lang() === "en" ? en : ar; }
-  function esc(s) { return MadaDB.util.escapeHtml(s); }
+  function L(ar, en) { return TheoDB.util.lang() === "en" ? en : ar; }
+  function esc(s) { return TheoDB.util.escapeHtml(s); }
   function fill(id, text) { var el = $(id); if (el) { el.textContent = text || "—"; el.setAttribute("data-i18n-skip", ""); } }
 
   var offerId = new URLSearchParams(location.search).get("id");
@@ -21,7 +21,7 @@
   function notFound() {
     var page = $("offerPage");
     page.removeAttribute("aria-busy");
-    $("offerContent").innerHTML = '<div class="panel theo-state-page">' + MadaUI.emptyState({
+    $("offerContent").innerHTML = '<div class="panel theo-state-page">' + TheoUI.emptyState({
       art: "notfound",
       title: "لم نعثر على هذه الفرصة",
       text: "ربما تم حذف الفرصة أو أن الرابط غير صحيح. تصفّح الفرص المتاحة حاليًا.",
@@ -31,7 +31,7 @@
   }
 
   function availability(o) {
-    var u = MadaDB.util;
+    var u = TheoDB.util;
     if (o.status === "paused") return { open: false, key: "paused", label: L("التقديم متوقف مؤقتًا", "Applications are paused") };
     if (o.status !== "published") return { open: false, key: "closed", label: L("هذه الفرصة مغلقة", "This opportunity is closed") };
     if (u.isExpired(o)) return { open: false, key: "expired", label: L("انتهى التقديم على هذه الفرصة", "Applications for this opportunity have closed") };
@@ -40,7 +40,7 @@
   }
 
   function render() {
-    var o = state.offer, u = MadaDB.util;
+    var o = state.offer, u = TheoDB.util;
     if (!o) return;
     var title = u.pick(o, "title"), biz = u.pick(o, "businessName");
     var city = u.placeLabel(o.city), area = u.pick(o, "area");
@@ -91,7 +91,7 @@
     }).join("") : '<p class="muted">' + L("لا توجد قواعد إضافية.", "No additional rules.") + "</p>";
 
     var saveBtn = $("offerSaveBtn");
-    if (saveBtn) { saveBtn.setAttribute("data-save", o.num); if (window.MadaPaintSaves) MadaPaintSaves(saveBtn.parentNode); }
+    if (saveBtn) { saveBtn.setAttribute("data-save", o.num); if (window.TheoPaintSaves) TheoPaintSaves(saveBtn.parentNode); }
 
     if (IS_CREATOR_PAGE) renderCreatorCta(av); else renderGuestCta(av);
     $("offerPage").removeAttribute("aria-busy");
@@ -100,8 +100,8 @@
   // ---------------- Public page CTA ----------------
   function renderGuestCta(av) {
     var o = state.offer, btn = $("offerApplyBtn"), copy = $("offerCtaCopy");
-    var creatorUrl = MadaDB.util.offerUrl(o, "creator");
-    var role = MadaSession.get().role;
+    var creatorUrl = TheoDB.util.offerUrl(o, "creator");
+    var role = TheoSession.get().role;
     btn.removeAttribute("aria-disabled");
     btn.classList.remove("light"); btn.classList.add("violet");
     if (!av.open) {
@@ -117,7 +117,7 @@
       if (copy) { copy.textContent = L("أنت مسجّل كصانع محتوى — يمكنك التقديم مباشرة.", "You're signed in as a creator — you can apply right away."); copy.setAttribute("data-i18n-skip", ""); }
     } else {
       // Guests register (or sign in) and come back to this exact offer.
-      btn.setAttribute("href", MadaAuth.registerUrl(creatorUrl));
+      btn.setAttribute("href", TheoAuth.registerUrl(creatorUrl));
       btn.textContent = L("تقديم طلب", "Apply");
     }
     btn.setAttribute("data-i18n-skip", "");
@@ -128,7 +128,7 @@
     var btn = $("applyBtn"), box = $("applicationState");
     box.setAttribute("data-i18n-skip", "");
     btn.setAttribute("data-i18n-skip", "");
-    var a = state.application, u = MadaDB.util;
+    var a = state.application, u = TheoDB.util;
     box.innerHTML = "";
     if (a) {
       var st = u.statusInfo(a.status);
@@ -150,12 +150,12 @@
   }
 
   function openApplyForm() {
-    var o = state.offer, u = MadaDB.util;
-    var uid = MadaSession.currentCreatorUid();
-    MadaDB.getUserProfile(uid).then(function (profile) {
+    var o = state.offer, u = TheoDB.util;
+    var uid = TheoSession.currentCreatorUid();
+    TheoDB.getUserProfile(uid).then(function (profile) {
       profile = profile || {};
       var hasProfile = !!(profile.instagram || profile.tiktok || profile.followers);
-      var dialog = MadaUI.openDialog({
+      var dialog = TheoUI.openDialog({
         title: L("التقديم على الفرصة", "Apply to this opportunity"),
         render: function (body) {
           body.setAttribute("data-i18n-skip", "");
@@ -197,7 +197,7 @@
   }
 
   function submit(body, profile, uid, dialog) {
-    var u = MadaDB.util, o = state.offer;
+    var u = TheoDB.util, o = state.offer;
     var ig = body.querySelector("#applyInstagram").value.trim();
     var tt = body.querySelector("#applyTiktok").value.trim();
     var followers = u.parseFollowers(body.querySelector("#applyFollowers").value);
@@ -218,18 +218,18 @@
 
     var btn = body.querySelector("button[type=submit]");
     btn.disabled = true;
-    var name = (MadaSession.get().name) || profile.name || L("صانع محتوى", "Creator");
-    MadaDB.updateUserProfile(uid, { instagram: ig, tiktok: tt, followers: followers }).then(function () {
-      return MadaDB.createApplication({
+    var name = (TheoSession.get().name) || profile.name || L("صانع محتوى", "Creator");
+    TheoDB.updateUserProfile(uid, { instagram: ig, tiktok: tt, followers: followers }).then(function () {
+      return TheoDB.createApplication({
         offerId: o.offerId, influencerUid: uid, influencerName: name,
         influencerHandle: ig || tt, instagram: ig, tiktok: tt, followers: followers,
         proposalNote: msg, previousWork: u.safeUrl(work), termsAccepted: true
       });
     }).then(function (app) {
       state.application = app;
-      MadaUI.toast(L("تم إرسال طلبك بنجاح", "Your application was sent"), "success");
+      TheoUI.toast(L("تم إرسال طلبك بنجاح", "Your application was sent"), "success");
       dialog.close();
-      return MadaDB.getOffer(o.offerId).then(function (fresh) { state.offer = fresh; render(); });
+      return TheoDB.getOffer(o.offerId).then(function (fresh) { state.offer = fresh; render(); });
     }).catch(function (err) {
       btn.disabled = false;
       var map = {
@@ -238,17 +238,17 @@
         EXPIRED: L("انتهى موعد التقديم على هذه الفرصة.", "The application deadline has passed."),
         CLOSED: L("هذه الفرصة لا تستقبل طلبات حاليًا.", "This opportunity isn't accepting applications.")
       };
-      MadaUI.toast(map[err && err.code] || L("تعذّر إرسال الطلب، حاول مرة أخرى.", "Couldn't send the application. Please try again."), "error");
+      TheoUI.toast(map[err && err.code] || L("تعذّر إرسال الطلب، حاول مرة أخرى.", "Couldn't send the application. Please try again."), "error");
       if (err && err.code === "DUPLICATE") { dialog.close(); load(); }
     });
   }
 
   function load() {
-    MadaDB.getOffer(offerId).then(function (o) {
+    TheoDB.getOffer(offerId).then(function (o) {
       if (!o || (!IS_CREATOR_PAGE && o.status === "draft")) { notFound(); return; }
       state.offer = o;
       if (!IS_CREATOR_PAGE) { render(); return; }
-      MadaDB.getApplication(o.offerId, MadaSession.currentCreatorUid()).then(function (a) {
+      TheoDB.getApplication(o.offerId, TheoSession.currentCreatorUid()).then(function (a) {
         state.application = a;
         render();
       });
@@ -265,11 +265,11 @@
     if (applyBtn) applyBtn.addEventListener("click", function () { if (!applyBtn.disabled && state.offer) openApplyForm(); });
     document.addEventListener("click", function (e) {
       var c = e.target.closest("[data-copy]");
-      if (c) MadaUI.copy(c.getAttribute("data-copy"), L("تم نسخ رقم الحجز", "Booking reference copied"));
+      if (c) TheoUI.copy(c.getAttribute("data-copy"), L("تم نسخ رقم الحجز", "Booking reference copied"));
       var dis = e.target.closest("#offerApplyBtn[aria-disabled='true']");
       if (dis) e.preventDefault();
     });
-    document.addEventListener("mada-language-change", render);
+    document.addEventListener("theo-language-change", render);
     load();
   });
 })();

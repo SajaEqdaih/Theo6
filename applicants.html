@@ -62,7 +62,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -121,9 +121,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -137,8 +137,8 @@
   var empty = document.getElementById("applicantsEmpty");
   var select = document.getElementById("applicantsOfferSelect");
   var tableWrap = body.closest(".tablewrap");
-  var U = MadaDB.util, esc = U.escapeHtml;
-  var myBiz = MadaSession.currentBusinessUid();
+  var U = TheoDB.util, esc = U.escapeHtml;
+  var myBiz = TheoSession.currentBusinessUid();
   var offersById = {};
   function L(ar,en){ return U.lang()==="en"?en:ar; }
   function rowHtml(a){
@@ -175,7 +175,7 @@
     tableWrap.classList.add("hidden");
     empty.classList.remove("hidden");
     var link = offer ? U.offerUrl(offer, "guest") : "";
-    empty.innerHTML = MadaUI.emptyState({
+    empty.innerHTML = TheoUI.emptyState({
       art: "applicants",
       title: "بانتظار طلبات صناع المحتوى الأولى",
       text: offer ? "عند وصول أول طلب تعاون سيظهر هنا مباشرة. شارك رابط التجربة لتصل لصنّاع محتوى أكثر." : "أنشئ تجربة أولًا لتبدأ باستقبال الطلبات.",
@@ -183,7 +183,7 @@
     });
   }
   function loadApplicants(offerId){
-    MadaDB.getApplicants(offerId).then(function(list){
+    TheoDB.getApplicants(offerId).then(function(list){
       if(!list.length){ body.innerHTML=""; showEmpty(offersById[offerId]); return; }
       tableWrap.classList.remove("hidden");
       empty.classList.add("hidden");
@@ -200,60 +200,60 @@
     if(match) select.value = match.offerId;
     if(offers.length) loadApplicants(select.value); else { select.closest(".row").classList.add("hidden"); showEmpty(null); }
   }
-  function loadOffers(){ MadaDB.getOffers({ businessUid: myBiz, sort: "num" }).then(renderSelect); }
+  function loadOffers(){ TheoDB.getOffers({ businessUid: myBiz, sort: "num" }).then(renderSelect); }
   select.addEventListener("change", function(){ loadApplicants(select.value); });
   document.addEventListener("click", function(e){
     var c = e.target.closest("[data-copy-link]");
-    if(c){ var url = new URL(c.getAttribute("data-copy-link"), location.href).href; MadaUI.copy(url, "تم نسخ رابط التجربة"); }
+    if(c){ var url = new URL(c.getAttribute("data-copy-link"), location.href).href; TheoUI.copy(url, "تم نسخ رابط التجربة"); }
     var r = e.target.closest("[data-copy]");
-    if(r){ MadaUI.copy(r.getAttribute("data-copy"), "تم نسخ رقم الحجز"); }
+    if(r){ TheoUI.copy(r.getAttribute("data-copy"), "تم نسخ رقم الحجز"); }
   });
-  function fullError(err){ if(err && err.code === "FULL") MadaUI.toast("اكتملت المقاعد لهذه التجربة — زد عدد المقاعد أولًا", "error"); else MadaUI.toast("تعذّر تنفيذ الإجراء", "error"); }
+  function fullError(err){ if(err && err.code === "FULL") TheoUI.toast("اكتملت المقاعد لهذه التجربة — زد عدد المقاعد أولًا", "error"); else TheoUI.toast("تعذّر تنفيذ الإجراء", "error"); }
   body.addEventListener("click", function(e){
     var btn = e.target.closest("[data-act]");
     if(!btn) return;
     var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
     if(act === "accept"){
-      MadaUI.confirm({ title: "قبول المتقدم", body: "سيتم إشعار صانع المحتوى بقبول طلبه وحجز مقعد له وإنشاء رقم حجز.", confirmLabel: "قبول" }).then(function(ok){
+      TheoUI.confirm({ title: "قبول المتقدم", body: "سيتم إشعار صانع المحتوى بقبول طلبه وحجز مقعد له وإنشاء رقم حجز.", confirmLabel: "قبول" }).then(function(ok){
         if(!ok) return;
-        MadaDB.updateApplicationStatus(id, "accepted").then(function(){ MadaUI.toast("تم قبول المتقدم", "success"); loadApplicants(select.value); }, fullError);
+        TheoDB.updateApplicationStatus(id, "accepted").then(function(){ TheoUI.toast("تم قبول المتقدم", "success"); loadApplicants(select.value); }, fullError);
       });
     } else if(act === "reject"){
-      MadaUI.confirm({ title: "رفض المتقدم", body: "لن يتم إعلام المتقدم بسبب الرفض. هل تريد المتابعة؟", danger: true, confirmLabel: "رفض" }).then(function(ok){
+      TheoUI.confirm({ title: "رفض المتقدم", body: "لن يتم إعلام المتقدم بسبب الرفض. هل تريد المتابعة؟", danger: true, confirmLabel: "رفض" }).then(function(ok){
         if(!ok) return;
-        MadaDB.updateApplicationStatus(id, "rejected").then(function(){ MadaUI.toast("تم رفض المتقدم", "info"); loadApplicants(select.value); });
+        TheoDB.updateApplicationStatus(id, "rejected").then(function(){ TheoUI.toast("تم رفض المتقدم", "info"); loadApplicants(select.value); });
       });
     } else if(act === "negotiate"){
-      var dialog = MadaUI.openDialog({ title: "بدء تفاوض", render: function(box){
+      var dialog = TheoUI.openDialog({ title: "بدء تفاوض", render: function(box){
         box.innerHTML = '<div class="field"><label for="negoMsg">رسالة التفاوض لصانع المحتوى</label><textarea id="negoMsg" rows="3" maxlength="400" placeholder="مثال: هل يمكن تعديل عدد الستوري إلى..."></textarea></div><button type="button" class="btn violet full" id="sendNego" style="margin-top:10px">إرسال</button>';
         box.querySelector("#sendNego").addEventListener("click", function(){
           var m = box.querySelector("#negoMsg").value.trim();
-          if(!m){ MadaUI.toast("اكتب رسالة التفاوض أولًا", "warning"); return; }
-          MadaDB.updateApplicationStatus(id, "negotiating", { negotiationNote: m }).then(function(){ MadaUI.toast("تم إرسال طلب التفاوض", "success"); dialog.close(); loadApplicants(select.value); });
+          if(!m){ TheoUI.toast("اكتب رسالة التفاوض أولًا", "warning"); return; }
+          TheoDB.updateApplicationStatus(id, "negotiating", { negotiationNote: m }).then(function(){ TheoUI.toast("تم إرسال طلب التفاوض", "success"); dialog.close(); loadApplicants(select.value); });
         });
       }});
     } else if(act === "review-proof"){
-      MadaDB.getApplicants(select.value).then(function(list){
+      TheoDB.getApplicants(select.value).then(function(list){
         var app = list.find(function(a){ return a.applicationId === id; });
         if(!app) return;
         var url = U.safeUrl(app.proofUrl);
-        var dialog = MadaUI.openDialog({ title: "مراجعة إثبات التسليم", render: function(box){
+        var dialog = TheoUI.openDialog({ title: "مراجعة إثبات التسليم", render: function(box){
           box.innerHTML = '<p class="muted" style="font-size:12px">رابط الإثبات:</p><p dir="ltr">'+(url ? '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>' : "—")+'</p>'+
             (app.proofNote ? '<p class="muted" style="font-size:12px" data-i18n-skip>'+esc(app.proofNote)+'</p>' : "")+
             '<div class="row" style="margin-top:14px;gap:8px"><button type="button" class="btn green full" id="approveProof">اعتماد التسليم</button><button type="button" class="btn light full" id="requestChanges">طلب تعديل</button></div>';
           box.querySelector("#approveProof").addEventListener("click", function(){
-            MadaDB.updateApplicationStatus(id, "completed").then(function(){ MadaUI.toast("تم اعتماد التسليم", "success"); dialog.close(); loadApplicants(select.value); });
+            TheoDB.updateApplicationStatus(id, "completed").then(function(){ TheoUI.toast("تم اعتماد التسليم", "success"); dialog.close(); loadApplicants(select.value); });
           });
           box.querySelector("#requestChanges").addEventListener("click", function(){
-            MadaDB.updateApplicationStatus(id, "accepted").then(function(){ MadaUI.toast("تم إرجاع الطلب لصانع المحتوى لتعديل التسليم", "warning"); dialog.close(); loadApplicants(select.value); });
+            TheoDB.updateApplicationStatus(id, "accepted").then(function(){ TheoUI.toast("تم إرجاع الطلب لصانع المحتوى لتعديل التسليم", "warning"); dialog.close(); loadApplicants(select.value); });
           });
         }});
       });
     }
   });
-  document.addEventListener("mada-language-change", function(){ if(select.value) loadApplicants(select.value); });
+  document.addEventListener("theo-language-change", function(){ if(select.value) loadApplicants(select.value); });
   loadOffers();
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

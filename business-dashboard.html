@@ -62,7 +62,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -119,9 +119,9 @@
 
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -130,45 +130,65 @@
 <script src="assets/js/ui-kit.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
-  var uid = MadaSession.currentBusinessUid();
-  var U = MadaDB.util, esc = U.escapeHtml;
-  if(new URLSearchParams(location.search).get("first_offer") === "1") MadaUI.toast("🎉 تم نشر أول عرض لك بنجاح", "success");
+  var uid = TheoSession.currentBusinessUid();
+  var U = TheoDB.util, esc = U.escapeHtml;
+  if(new URLSearchParams(location.search).get("first_offer") === "1") TheoUI.toast("🎉 تم نشر أول عرض لك بنجاح", "success");
+  var seq = 0;
+  function setLoading(on){
+    ["statActive","statApplicants","statPending","statAccepted"].forEach(function(id){ var el=document.getElementById(id); if(el && on) el.textContent="…"; });
+    var m=document.getElementById("dashboardMainContent"); if(m) m.setAttribute("aria-busy", on ? "true" : "false");
+  }
+  function showError(){
+    var empty = document.getElementById("dashboardEmptyState");
+    empty.innerHTML = '<div class="panel" style="text-align:center"><h2>تعذّر تحميل بيانات لوحة التحكم</h2><p class="muted">تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p><button class="btn violet" type="button" id="dashRetry">إعادة المحاولة</button></div>';
+    empty.classList.remove("hidden");
+    document.getElementById("dashboardMainContent").classList.add("hidden");
+    var b=document.getElementById("dashRetry"); if(b) b.addEventListener("click", render);
+  }
+  // Everything shown here comes from Supabase. The "first offer" card appears ONLY when the database
+  // confirms the business has zero offers (never when the request failed or is still loading).
   function render(){
-    MadaDB.getOffers({ businessUid: uid, sort: "num" }).then(function(offers){
+    var my = ++seq; setLoading(true);
+    Promise.all([ TheoDB.getOffers({ businessUid: uid, sort: "num" }), TheoDB.getBusinessStats(uid) ]).then(function(res){
+      if(my !== seq) return;
+      var offers = res[0] || [], st = res[1] || {};
       var empty = document.getElementById("dashboardEmptyState");
-      if(!offers.length){
-        empty.innerHTML = MadaUI.emptyState({ art:"dashboard", title:"ابدأ بنشر أول تجربة ضيافة", text:"أنشئ أول تجربة لاستقطاب صنّاع المحتوى — أقل من دقيقة باستخدام الصياغة الذكية.", actionsHtml:'<a class="btn violet" href="create-offer.html?from=onboarding">أنشئ أول تجربة الآن</a>' });
+      if(!offers.length && !(st.totalOffers > 0)){
+        empty.innerHTML = TheoUI.emptyState({ art:"dashboard", title:"ابدأ بنشر أول تجربة ضيافة", text:"أنشئ أول تجربة لاستقطاب صنّاع المحتوى — أقل من دقيقة باستخدام الصياغة الذكية.", actionsHtml:'<a class="btn violet" href="create-offer.html?from=onboarding">أنشئ أول عرض</a>' });
         empty.classList.remove("hidden");
         document.getElementById("dashboardMainContent").classList.add("hidden");
         return;
       }
-      empty.classList.add("hidden");
+      empty.classList.add("hidden"); empty.innerHTML = "";
       document.getElementById("dashboardMainContent").classList.remove("hidden");
-      MadaDB.getBusinessStats(uid).then(function(st){
-        document.getElementById("statActive").textContent = st.activeOffers;
-        document.getElementById("statActiveNote").textContent = "من أصل " + st.totalOffers;
-        document.getElementById("statApplicants").textContent = st.totalApplicants;
-        document.getElementById("statPending").textContent = st.pending;
-        document.getElementById("statAccepted").textContent = st.accepted;
-        document.getElementById("statCompletedNote").textContent = st.completed + " مكتملة";
-      });
+      setLoading(false);
+      document.getElementById("statActive").textContent = st.activeOffers;
+      document.getElementById("statActiveNote").textContent = "من أصل " + st.totalOffers;
+      document.getElementById("statApplicants").textContent = st.totalApplicants;
+      document.getElementById("statPending").textContent = st.pending;
+      document.getElementById("statAccepted").textContent = st.accepted;
+      document.getElementById("statCompletedNote").textContent = st.completed + " مكتملة";
       var upcoming = offers.filter(function(o){ return o.eventDate && o.eventDate >= U.todayIso() && o.status !== "closed"; })
         .sort(function(a,b){ return a.eventDate < b.eventDate ? -1 : 1; }).slice(0,4);
       var up = document.getElementById("dashUpcoming");
       up.innerHTML = upcoming.length ? upcoming.map(function(o){
         return '<div class="time"><span class="dot"></span><div><h4 data-i18n-skip>'+esc(U.formatDate(o.eventDate))+'</h4><p><span data-i18n-skip>'+esc(U.pick(o,"title"))+'</span> · '+(o.seatsFilled||0)+'/'+(o.seatsTotal||0)+' مقعد</p></div></div>';
       }).join("") : '<p class="muted">لا توجد مواعيد قادمة.</p>';
-      MadaDB.getNotifications(uid).then(function(list){
+      TheoDB.getNotifications(uid).then(function(list){
         var act = document.getElementById("dashActivity");
         act.innerHTML = list.length ? list.slice(0,4).map(function(n){
           return '<p data-i18n-skip>'+esc(U.pick(n,"body") || U.pick(n,"title"))+'</p>';
         }).join("") : '<p class="muted">لا يوجد نشاط بعد.</p>';
-      });
-    });
+      }).catch(function(){});
+    }).catch(function(){ if(my === seq) showError(); });
   }
-  document.addEventListener("mada-language-change", render);
+  // refresh after returning to the tab / bfcache / background sync, so the numbers never go stale
+  window.addEventListener("pageshow", function(ev){ if(ev.persisted) render(); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) render(); });
+  document.addEventListener("theo-sync-flushed", render);
+  document.addEventListener("theo-language-change", render);
   render();
 });
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

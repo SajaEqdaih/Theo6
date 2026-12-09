@@ -1,16 +1,16 @@
 /**
  * The O — report a problem — assets/js/theo-disputes.js
  * Any element with [data-report-app="<applicationId>"] opens a small form that files a dispute
- * (MadaDB.disputes.open → open_dispute() in the database, which checks the caller is a party to the application).
+ * (TheoDB.disputes.open → open_dispute() in the database, which checks the caller is a party to the application).
  */
 (function () {
   "use strict";
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-report-app]");
-    if (!btn || !window.MadaDB || !window.MadaUI) return;
+    if (!btn || !window.TheoDB || !window.TheoUI) return;
     e.preventDefault();
     var appId = btn.getAttribute("data-report-app");
-    var dialog = MadaUI.openDialog({
+    var dialog = TheoUI.openDialog({
       title: "الإبلاغ عن مشكلة",
       render: function (body) {
         body.innerHTML = '<form class="form" novalidate>' +
@@ -20,11 +20,11 @@
         body.querySelector("form").addEventListener("submit", function (ev) {
           ev.preventDefault();
           var subject = body.querySelector("#dispSubject").value.trim(), details = body.querySelector("#dispDetails").value.trim();
-          if (!subject) { MadaUI.toast("اكتب عنوانًا للمشكلة", "warning"); body.querySelector("#dispSubject").focus(); return; }
+          if (!subject) { TheoUI.toast("اكتب عنوانًا للمشكلة", "warning"); body.querySelector("#dispSubject").focus(); return; }
           var submit = body.querySelector("button[type=submit]"); submit.disabled = true;
-          MadaDB.disputes.open(subject, details, appId).then(function () {
-            MadaUI.toast("تم إرسال البلاغ إلى فريق المنصة", "success"); dialog.close();
-          }).catch(function (err) { submit.disabled = false; MadaUI.toast(MadaAuthApi.errorMessage(err), "error"); });
+          TheoDB.disputes.open(subject, details, appId).then(function () {
+            TheoUI.toast("تم إرسال البلاغ إلى فريق المنصة", "success"); dialog.close();
+          }).catch(function (err) { submit.disabled = false; TheoUI.toast(TheoAuthApi.errorMessage(err), "error"); });
         });
       }
     });

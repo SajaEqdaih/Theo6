@@ -7,7 +7,7 @@
   "use strict";
   document.addEventListener("DOMContentLoaded", function () {
     var grid = document.getElementById("discoverGrid");
-    if (!grid || !window.MadaDB) return;
+    if (!grid || !window.TheoDB) return;
     var input = document.getElementById("heroSearchInput");
     var clearBtn = document.getElementById("heroSearchClear");
     var select = document.getElementById("heroCitySelect");
@@ -44,17 +44,24 @@
       var filters = active()
         ? { publicOnly: true, search: state.q, city: state.city, category: state.cat }
         : { publicOnly: true, featured: true };
-      MadaDB.getOffers(filters).then(function (list) {
+      grid.setAttribute("aria-busy", "true");
+      TheoDB.getOffers(filters).then(function (list) {
         if (my !== seq) return; // a newer search superseded this one
         if (!active() && !list.length) {
           // No featured offers open — fall back to any open opportunity.
-          return MadaDB.getOffers({ publicOnly: true }).then(function (all) { draw(all.slice(0, 3)); });
+          return TheoDB.getOffers({ publicOnly: true }).then(function (all) { if (my === seq) draw(all.slice(0, 3)); });
         }
         draw(list);
+      }).catch(function () {
+        if (my !== seq) return;
+        grid.setAttribute("aria-busy", "false"); grid.classList.add("hidden");
+        emptyEl.innerHTML = TheoUI.emptyState({ art: "search", title: "تعذّر تحميل الفرص", text: "تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.", actionsHtml: '<button type="button" class="btn violet" data-retry-load>إعادة المحاولة</button>' });
+        emptyEl.classList.remove("hidden");
       });
     }
 
     function draw(list) {
+      grid.setAttribute("aria-busy", "false");
       TheOOffers.renderCards(grid, list);
       grid.classList.toggle("hidden", !list.length);
       if (active()) {
@@ -63,8 +70,11 @@
       } else {
         countEl.classList.add("hidden");
       }
-      if (!list.length) {
-        emptyEl.innerHTML = MadaUI.emptyState({
+      if (!list.length && !active()) {
+        emptyEl.innerHTML = TheoUI.emptyState({ art: "search", title: "لا توجد فرص منشورة حاليًا", text: "ستظهر هنا الفرص الحقيقية فور نشرها من الأنشطة." });
+        emptyEl.classList.remove("hidden");
+      } else if (!list.length) {
+        emptyEl.innerHTML = TheoUI.emptyState({
           art: "search",
           title: "لا توجد فرص مطابقة لهذا الفلتر",
           text: "جرّب كلمة بحث أخرى أو مدينة أو تصنيفًا مختلفًا.",
@@ -107,8 +117,9 @@
       state.cat = state.cat === key ? "all" : key; // tap again to clear (approved behaviour)
       syncControls(); render();
     });
-    emptyEl.addEventListener("click", function (e) { if (e.target.closest("[data-reset-filters]")) reset(); });
-    document.addEventListener("mada-language-change", render);
+    emptyEl.addEventListener("click", function (e) { if (e.target.closest("[data-reset-filters]")) reset(); if (e.target.closest("[data-retry-load]")) render(); });
+    document.addEventListener("theo-sync-flushed", render);
+    document.addEventListener("theo-language-change", render);
 
     syncControls();
     render();

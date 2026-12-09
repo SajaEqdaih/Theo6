@@ -47,8 +47,8 @@
       </p>
 </div>
 </div>
-<div class="mada-owner-guide" id="onboardingChecklist">
-<div class="mada-clear-card" data-step="profile">
+<div class="theo-owner-guide" id="onboardingChecklist">
+<div class="theo-clear-card" data-step="profile">
 <span class="num">
        01 · مكتمل ✓
       </span>
@@ -59,7 +59,7 @@
        تم حفظ اسم النشاط، النوع، المحافظة وطريقة التواصل.
       </p>
 </div>
-<div class="mada-clear-card" data-step="offer" id="stepOffer">
+<div class="theo-clear-card" data-step="offer" id="stepOffer">
 <span class="num" id="stepOfferNum">
        02 · الآن
       </span>
@@ -73,7 +73,7 @@
        ابدأ الآن — أنشئ أول تجربة
       </a>
 </div>
-<div class="mada-clear-card" data-step="bookings" id="stepBookings">
+<div class="theo-clear-card" data-step="bookings" id="stepBookings">
 <span class="num" id="stepBookingsNum">
        03
       </span>
@@ -107,20 +107,20 @@
 </section>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
-  var uid = (window.MadaSession ? MadaSession.currentBusinessUid() : "biz_luna");
+  var uid = (window.TheoSession ? TheoSession.currentBusinessUid() : "biz_luna");
   function markDone(cardId, numId){
     var card = document.getElementById(cardId);
     var num = document.getElementById(numId);
     if(card) card.classList.add("done-step");
     if(num) num.textContent = num.textContent.split("·")[0] + "· مكتمل ✓";
   }
-  MadaDB.getOffers({ businessUid: uid }).then(function(offers){
+  TheoDB.getOffers({ businessUid: uid }).then(function(offers){
     if(offers.length){
       markDone("stepOffer","stepOfferNum");
       document.getElementById("stepOfferBtn").textContent = "أضف تجربة أخرى";
       document.getElementById("stepOfferBtn").className = "btn light full";
     }
-    MadaDB.getBusinessStats(uid).then(function(stats){
+    TheoDB.getBusinessStats(uid).then(function(stats){
       if(stats.totalApplicants > 0){
         markDone("stepBookings","stepBookingsNum");
         document.getElementById("stepBookingsCopy").textContent = "وصلك " + stats.totalApplicants + " طلب تعاون حتى الآن.";
@@ -134,14 +134,14 @@ document.addEventListener("DOMContentLoaded", function(){
 </script>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/ui-kit.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

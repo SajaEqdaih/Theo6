@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ملف النشاط | The O</title>
 <meta name="description" content="الملف العام للنشاط والتجارب المتاحة على The O.">
-<link rel="canonical" href="https://sajaeqdaih.github.io/The_-O/business-profile.html">
+<link rel="canonical" href="https://sajaeqdaih.github.io/Theo6/business-profile.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The O">
 <meta property="og:title" content="ملف النشاط | The O">
 <meta property="og:description" content="الملف العام للنشاط والتجارب المتاحة على The O.">
-<meta property="og:image" content="https://sajaeqdaih.github.io/The_-O/assets/images/hero-oman.jpg">
+<meta property="og:image" content="https://sajaeqdaih.github.io/Theo6/assets/images/hero-oman.jpg">
 <meta property="og:locale" content="ar_OM">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
@@ -52,20 +52,20 @@
 </header>
 <section class="section">
 <div class="container" style="max-width:900px">
-<div class="mada-profile-head">
-<div class="mada-avatar" id="bpAvatar" data-i18n-skip>—</div>
+<div class="theo-profile-head">
+<div class="theo-avatar" id="bpAvatar" data-i18n-skip>—</div>
 <div>
-<h1><span id="bpName" data-i18n-skip>—</span> <span class="mada-verified-tick hidden" id="bpVerified" title="نشاط موثّق">✓</span></h1>
+<h1><span id="bpName" data-i18n-skip>—</span> <span class="theo-verified-tick hidden" id="bpVerified" title="نشاط موثّق">✓</span></h1>
 <p class="muted" id="bpMeta" data-i18n-skip></p>
 </div>
 </div>
-<div class="stats mada-profile-stats">
+<div class="stats theo-profile-stats">
 <div class="stat"><strong id="bpOffers">—</strong><p>تجارب منشورة</p></div>
 <div class="stat"><strong id="bpCollabs">—</strong><p>تعاون مكتمل</p></div>
 <div class="stat"><strong id="bpRating">—</strong><p>تقييم</p></div>
 <div class="stat"><strong id="bpVerifLabel" data-i18n-skip>—</strong><p>حالة التوثيق</p></div>
 </div>
-<div class="mada-gallery" id="bpOffersGrid" style="margin-top:24px"></div>
+<div class="theo-gallery" id="bpOffersGrid" style="margin-top:24px"></div>
 </div>
 </section>
 <footer class="footer">
@@ -93,9 +93,9 @@
 </footer>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -105,15 +105,15 @@
 <script src="assets/js/theo-offers.js"></script>
 <script>
 (function(){
-  var U = MadaDB.util, $ = function(id){ return document.getElementById(id); };
+  var U = TheoDB.util, $ = function(id){ return document.getElementById(id); };
   var q = new URLSearchParams(location.search).get("id");
-  var s = MadaSession.get();
+  var s = TheoSession.get();
   var uid = q || (s.role === "business" && s.uid) || "biz_luna";
   function render(){
-    Promise.all([MadaDB.getUserProfile(uid), MadaDB.getBusinessStats(uid), MadaDB.getOffers({ businessUid: uid, publicOnly: true })]).then(function(r){
+    Promise.all([TheoDB.getUserProfile(uid), TheoDB.getBusinessStats(uid), TheoDB.getOffers({ businessUid: uid, publicOnly: true })]).then(function(r){
       var p = r[0], st = r[1], offers = r[2];
       if(!p || p.role !== "business"){
-        document.querySelector(".mada-profile-head").parentNode.innerHTML = MadaUI.emptyState({ art:"notfound", title:"لم نعثر على هذا النشاط", text:"تأكد من الرابط أو تصفّح الفرص المتاحة.", actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>' });
+        document.querySelector(".theo-profile-head").parentNode.innerHTML = TheoUI.emptyState({ art:"notfound", title:"لم نعثر على هذا النشاط", text:"تأكد من الرابط أو تصفّح الفرص المتاحة.", actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>' });
         return;
       }
       var name = U.pick(p,"name");
@@ -130,9 +130,9 @@
       TheOOffers.renderCards($("bpOffersGrid"), offers);
     });
   }
-  document.addEventListener("mada-language-change", render);
+  document.addEventListener("theo-language-change", render);
   render();
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

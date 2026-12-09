@@ -29,53 +29,54 @@
       </h2>
 </div>
 </div>
-<div class="grid cols3">
-<div class="panel">
-<span class="badge green">
-       22 أغسطس
-      </span>
-<h3>
-       تجربة عشاء
-      </h3>
-<p class="muted">
-       8 مساءً · بوشر
-      </p>
-</div>
-<div class="panel">
-<span class="badge orange">
-       28 أغسطس
-      </span>
-<h3>
-       افتتاح خاص
-      </h3>
-<p class="muted">
-       7 مساءً · مطرح
-      </p>
-</div>
-<div class="panel">
-<span class="badge violet">
-       04 سبتمبر
-      </span>
-<h3>
-       Sea View Resort
-      </h3>
-<p class="muted">
-       2 مساءً · صلالة
-      </p>
-</div>
-</div>
+<div class="grid cols3" id="calGrid" aria-busy="true"><div class="panel theo-skel" style="min-height:96px"></div></div>
+<div class="hidden" id="calEmpty"></div>
 </div>
 </section>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/ui-kit.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script>
+(function(){
+  var U = TheoDB.util, esc = U.escapeHtml, grid = document.getElementById("calGrid"), empty = document.getElementById("calEmpty");
+  var MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function dayLabel(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); if(!m) return ""; return m[3] + " " + (U.lang() === "en" ? MONTHS_EN : MONTHS_AR)[+m[2] - 1]; }
+  function load(){
+    grid.setAttribute("aria-busy", "true");
+    TheoDB.getApplicationsByUser(TheoSession.currentCreatorUid()).then(function(apps){
+      grid.setAttribute("aria-busy", "false");
+      var today = U.todayIso();
+      // only confirmed collaborations with a real upcoming date
+      var list = apps.filter(function(a){ return a.offer && a.offer.eventDate && a.offer.eventDate >= today && ["accepted","confirmed","in_progress"].indexOf(a.status) > -1; })
+        .sort(function(a,b){ return a.offer.eventDate < b.offer.eventDate ? -1 : 1; });
+      if(!list.length){
+        grid.classList.add("hidden");
+        empty.innerHTML = TheoUI.emptyState({ art:"search", title:"لا توجد مواعيد قادمة", text:"عند قبول طلبك على أي عرض سيظهر موعده هنا.", actionsHtml:'<a class="btn violet" href="search.html">استكشف الفرص</a>' });
+        empty.classList.remove("hidden"); return;
+      }
+      empty.classList.add("hidden"); grid.classList.remove("hidden");
+      grid.innerHTML = list.map(function(a, i){
+        var o = a.offer, place = U.placeLabel(o.city) || "";
+        return '<div class="panel"><span class="badge '+["green","orange","violet"][i%3]+'" data-i18n-skip>'+esc(dayLabel(o.eventDate))+'</span><h3 data-i18n-skip>'+esc(U.pick(o,"title"))+'</h3><p class="muted" data-i18n-skip>'+esc([U.formatTime(o.eventTime), place].filter(Boolean).join(" · "))+'</p></div>';
+      }).join("");
+    }).catch(function(){
+      grid.setAttribute("aria-busy", "false"); grid.classList.add("hidden");
+      empty.innerHTML = '<div class="panel" style="text-align:center"><h3>تعذّر تحميل المواعيد</h3><p class="muted">تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p><button class="btn violet" type="button" id="calRetry">إعادة المحاولة</button></div>';
+      empty.classList.remove("hidden"); document.getElementById("calRetry").addEventListener("click", load);
+    });
+  }
+  document.addEventListener("theo-language-change", load); document.addEventListener("theo-sync-flushed", load);
+  load();
+})();
+</script>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

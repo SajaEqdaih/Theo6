@@ -30,16 +30,16 @@
 </div>
 </div>
 <p class="theo-result-count hidden" id="savedCount" aria-live="polite"></p>
-<div class="mada-gallery" id="savedGrid" aria-busy="true"></div>
+<div class="theo-gallery" id="savedGrid" aria-busy="true"></div>
 <div class="hidden" id="savedEmpty"></div>
 </div>
 </div>
 </section>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -51,13 +51,13 @@
 (function(){
   var grid=document.getElementById("savedGrid"), empty=document.getElementById("savedEmpty"), count=document.getElementById("savedCount");
   function load(){
-    var ids=MadaDB.favorites.list();
-    Promise.all(ids.map(function(id){ return MadaDB.getOffer(id); })).then(function(list){
+    var ids=TheoDB.favorites.list();
+    Promise.all(ids.map(function(id){ return TheoDB.getOffer(id); })).then(function(list){
       list=list.filter(Boolean);
       grid.removeAttribute("aria-busy");
       if(!list.length){
         grid.innerHTML=""; count.classList.add("hidden");
-        empty.innerHTML=MadaUI.emptyState({art:"saved",title:"لا توجد عروض محفوظة بعد",text:"اضغط ♡ على أي فرصة لتجدها هنا لاحقًا.",actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>'});
+        empty.innerHTML=TheoUI.emptyState({art:"saved",title:"لا توجد عروض محفوظة بعد",text:"اضغط ♡ على أي فرصة لتجدها هنا لاحقًا.",actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>'});
         empty.classList.remove("hidden");
         return;
       }
@@ -68,9 +68,9 @@
     });
   }
   document.addEventListener("DOMContentLoaded",load);
-  document.addEventListener("mada-favorites-change",function(){ setTimeout(load,0); });
-  document.addEventListener("mada-language-change",load);
+  document.addEventListener("theo-favorites-change",function(){ setTimeout(load,0); });
+  document.addEventListener("theo-language-change",load);
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

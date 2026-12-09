@@ -59,7 +59,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -91,64 +91,29 @@
 </div>
 </header>
 <main class="content">
-<div class="grid cols3">
-<div class="panel">
-<h3>
-        مسقط
-       </h3>
-<p class="muted">
-        مسقط، بوشر، السيب، مطرح، العامرات، قريات
-       </p>
+<form class="panel form" id="cityForm" novalidate>
+<h2 id="cityFormTitle">إضافة مدينة</h2>
+<div class="grid cols2">
+<div class="field"><label for="cityAr">اسم المدينة بالعربية</label><input id="cityAr" maxlength="60" autocomplete="off"/></div>
+<div class="field"><label for="cityEn">اسم المدينة بالإنجليزية</label><input id="cityEn" maxlength="60" dir="ltr" autocomplete="off"/></div>
+<div class="field"><label for="cityGovAr">المحافظة بالعربية</label><input id="cityGovAr" maxlength="60" autocomplete="off"/></div>
+<div class="field"><label for="cityGovEn">المحافظة بالإنجليزية</label><input id="cityGovEn" maxlength="60" dir="ltr" autocomplete="off"/></div>
 </div>
-<div class="panel">
-<h3>
-        ظفار
-       </h3>
-<p class="muted">
-        صلالة، طاقة، مرباط، ثمريت
-       </p>
-</div>
-<div class="panel">
-<h3>
-        شمال الباطنة
-       </h3>
-<p class="muted">
-        صحار، شناص، لوى، صحم، الخابورة، السويق
-       </p>
-</div>
-<div class="panel">
-<h3>
-        الداخلية
-       </h3>
-<p class="muted">
-        نزوى، بهلاء، منح، الحمراء، أدم
-       </p>
-</div>
-<div class="panel">
-<h3>
-        جنوب الشرقية
-       </h3>
-<p class="muted">
-        صور، جعلان، الكامل والوافي، مصيرة
-       </p>
-</div>
-<div class="panel">
-<h3>
-        مسندم
-       </h3>
-<p class="muted">
-        خصب، بخا، دبا، مدحاء
-       </p>
-</div>
+<p class="muted" id="cityLockNote" hidden>لا يمكن تغيير الاسم العربي لمدينة موجودة لأن العروض والحسابات تعتمد عليه. لتغييره أضف مدينة جديدة وأوقف القديمة.</p>
+<p class="muted" id="cityMsg" role="alert" aria-live="polite"></p>
+<div><button class="btn violet" type="submit" id="citySave">حفظ المدينة</button> <button class="btn light" type="button" id="cityCancel" hidden>إلغاء التعديل</button></div>
+</form>
+<div class="panel"><h2>المدن</h2>
+<div class="tablewrap"><table class="table"><thead><tr><th>المدينة</th><th>English</th><th>المحافظة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="cityRows"><tr><td colspan="5">جارٍ التحميل…</td></tr></tbody></table></div>
 </div>
 </main>
 </div>
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -156,5 +121,5 @@
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/theo-admin.js"></script>
 <script src="assets/js/ui-kit.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

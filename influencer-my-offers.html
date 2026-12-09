@@ -49,9 +49,9 @@
 </section>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -63,12 +63,12 @@
 (function(){
   var grid = document.getElementById("myOffersGrid");
   var empty = document.getElementById("myOffersEmpty");
-  var myUid = MadaSession.currentCreatorUid();
-  var U = MadaDB.util, esc = U.escapeHtml;
+  var myUid = TheoSession.currentCreatorUid();
+  var U = TheoDB.util, esc = U.escapeHtml;
   function L(ar,en){ return U.lang()==="en"?en:ar; }
   var STEP_ORDER = ["pending","accepted","in_review","completed"];
   var GROUP = { negotiating:"pending", confirmed:"accepted", in_progress:"accepted", rejected:"closed", cancelled:"closed" };
-  var clearSkeleton = MadaUI.skeleton(grid, { rows: 3 });
+  var clearSkeleton = TheoUI.skeleton(grid, { rows: 3 });
   var allApps = [];
   function group(s){ return GROUP[s] || s; }
   function statusStep(status){ var i = STEP_ORDER.indexOf(group(status)); return i === -1 ? 0 : i; }
@@ -123,8 +123,8 @@
       grid.innerHTML = "";
       var f = (document.querySelector("#myOffersFilters .filter-chip.active")||{}).getAttribute ? document.querySelector("#myOffersFilters .filter-chip.active").getAttribute("data-offer-filter") : "all";
       empty.innerHTML = allApps.length && f !== "all"
-        ? MadaUI.emptyState({art:"search",title:"لا توجد طلبات بهذه الحالة",text:"جرّب اختيار حالة أخرى من الفلاتر أعلاه."})
-        : MadaUI.emptyState({art:"applicants",title:"لم تقدّم على أي فرصة بعد",text:"تصفّح الفرص المتاحة وقدّم على التجربة التي تناسبك.",actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>'});
+        ? TheoUI.emptyState({art:"search",title:"لا توجد طلبات بهذه الحالة",text:"جرّب اختيار حالة أخرى من الفلاتر أعلاه."})
+        : TheoUI.emptyState({art:"applicants",title:"لم تقدّم على أي فرصة بعد",text:"تصفّح الفرص المتاحة وقدّم على التجربة التي تناسبك.",actionsHtml:'<a class="btn violet" href="index.html#discover">تصفح الفرص</a>'});
       empty.classList.remove("hidden");
       return;
     }
@@ -146,16 +146,16 @@
   });
   grid.addEventListener("click", function(e){
     var copy = e.target.closest("[data-copy]");
-    if(copy){ MadaUI.copy(copy.getAttribute("data-copy"), "تم نسخ رقم الحجز"); return; }
+    if(copy){ TheoUI.copy(copy.getAttribute("data-copy"), "تم نسخ رقم الحجز"); return; }
     var cancel = e.target.closest("[data-cancel-booking]");
     if(cancel){
       var id = cancel.getAttribute("data-cancel-booking");
-      var d = MadaUI.openDialog({ title: "إلغاء الحجز", render: function(box){
+      var d = TheoUI.openDialog({ title: "إلغاء الحجز", render: function(box){
         box.innerHTML = '<div class="field"><label for="cancelReason">سبب الإلغاء</label><textarea id="cancelReason" rows="4" maxlength="400" placeholder="اكتب سبب الإلغاء هنا..."></textarea></div><p class="muted" style="font-size:12px">سيظهر السبب لصاحب النشاط.</p><button type="button" class="btn red full" id="confirmCancel" style="margin-top:12px">تأكيد إلغاء الحجز</button>';
         box.querySelector("#confirmCancel").addEventListener("click", function(){
           var r = box.querySelector("#cancelReason").value.trim();
-          if(!r){ MadaUI.toast("اكتب سبب الإلغاء قبل المتابعة","warning"); box.querySelector("#cancelReason").focus(); return; }
-          MadaDB.cancelApplication(id, r, "creator").then(function(){ MadaUI.toast("تم إلغاء الحجز","success"); d.close(); load(); });
+          if(!r){ TheoUI.toast("اكتب سبب الإلغاء قبل المتابعة","warning"); box.querySelector("#cancelReason").focus(); return; }
+          TheoDB.cancelApplication(id, r, "creator").then(function(){ TheoUI.toast("تم إلغاء الحجز","success"); d.close(); load(); });
         });
       }});
       return;
@@ -163,16 +163,16 @@
     var proofBtn = e.target.closest("[data-proof-app]");
     if(proofBtn){
       var appId = proofBtn.getAttribute("data-proof-app");
-      var dialog = MadaUI.openDialog({ title: "رفع إثبات التسليم", render: function(body){
+      var dialog = TheoUI.openDialog({ title: "رفع إثبات التسليم", render: function(body){
         body.innerHTML =
           '<div class="field"><label for="proofUrl">رابط المحتوى المنشور</label><input id="proofUrl" type="url" dir="ltr" placeholder="https://"></div>'+
           '<div class="field" style="margin-top:10px"><label for="proofNote">ملاحظة (اختياري)</label><textarea id="proofNote" rows="3" placeholder="أي تفاصيل إضافية عن التسليم"></textarea></div>'+
           '<button type="button" class="btn violet full" id="sendProofBtn" style="margin-top:12px">إرسال للمراجعة</button>';
         body.querySelector("#sendProofBtn").addEventListener("click", function(){
           var url = U.safeUrl(body.querySelector("#proofUrl").value);
-          if(!url){ MadaUI.toast("الرجاء إضافة رابط صحيح يبدأ بـ https://", "warning"); return; }
-          MadaDB.submitProof(appId, url, body.querySelector("#proofNote").value.trim()).then(function(){
-            MadaUI.toast("تم إرسال الإثبات للمراجعة", "success"); dialog.close(); load();
+          if(!url){ TheoUI.toast("الرجاء إضافة رابط صحيح يبدأ بـ https://", "warning"); return; }
+          TheoDB.submitProof(appId, url, body.querySelector("#proofNote").value.trim()).then(function(){
+            TheoUI.toast("تم إرسال الإثبات للمراجعة", "success"); dialog.close(); load();
           });
         });
       }});
@@ -181,20 +181,20 @@
     var rateBtn = e.target.closest("[data-rate-app]");
     if(rateBtn){
       var appId2 = rateBtn.getAttribute("data-rate-app"), chosen = 0;
-      var dialog2 = MadaUI.openDialog({ title: "تقييم التجربة", render: function(body){
+      var dialog2 = TheoUI.openDialog({ title: "تقييم التجربة", render: function(body){
         body.innerHTML = '<div id="starsHost" style="margin-bottom:14px"></div><textarea id="reviewText" rows="3" aria-label="رأيك" placeholder="اكتب رأيك عن التعاون (اختياري)"></textarea><button type="button" class="btn violet full" id="sendRateBtn" style="margin-top:12px">إرسال التقييم</button>';
-        MadaUI.stars(body.querySelector("#starsHost"), { value: 0, editable: true, onChange: function(v){ chosen = v; } });
+        TheoUI.stars(body.querySelector("#starsHost"), { value: 0, editable: true, onChange: function(v){ chosen = v; } });
         body.querySelector("#sendRateBtn").addEventListener("click", function(){
-          if(!chosen){ MadaUI.toast("اختر عدد النجوم أولًا", "warning"); return; }
-          MadaDB.submitRating(appId2, chosen, body.querySelector("#reviewText").value.trim()).then(function(){
-            MadaUI.toast("شكرًا لتقييمك!", "success"); dialog2.close(); load();
+          if(!chosen){ TheoUI.toast("اختر عدد النجوم أولًا", "warning"); return; }
+          TheoDB.submitRating(appId2, chosen, body.querySelector("#reviewText").value.trim()).then(function(){
+            TheoUI.toast("شكرًا لتقييمك!", "success"); dialog2.close(); load();
           });
         });
       }});
     }
   });
   function load(){
-    MadaDB.getApplicationsByUser(myUid).then(function(apps){
+    TheoDB.getApplicationsByUser(myUid).then(function(apps){
       clearSkeleton();
       allApps = apps;
       updateCounts();
@@ -202,13 +202,13 @@
     }).catch(function(){
       clearSkeleton();
       grid.innerHTML = "";
-      empty.innerHTML = MadaUI.emptyState({art:"notfound",title:"تعذّر تحميل الطلبات",text:"حدّث الصفحة وحاول مرة أخرى."});
+      empty.innerHTML = TheoUI.emptyState({art:"notfound",title:"تعذّر تحميل الطلبات",text:"حدّث الصفحة وحاول مرة أخرى."});
       empty.classList.remove("hidden");
     });
   }
-  document.addEventListener("mada-language-change", function(){ applyFilter(activeFilter()); });
+  document.addEventListener("theo-language-change", function(){ applyFilter(activeFilter()); });
   load();
 })();
 </script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>

@@ -59,7 +59,7 @@
 <div class="sidebottom">
 <div class="userchip">
 <strong>
-       حساب تجريبي
+       حسابي
       </strong>
 <br/>
 <small>
@@ -92,44 +92,22 @@
 </header>
 <main class="content">
 <div class="grid cols2">
-<form class="panel form">
-<h2>
-        البانر الرئيسي
-       </h2>
-<div class="field">
-<label>
-         العنوان
-        </label>
-<input value="اكتشف عُمان بطريقتك أجمل، أقرب، وأكثر حيوية."/>
-</div>
-<div class="field">
-<label>
-         الوصف
-        </label>
-<textarea rows="4">مطاعم، مقاهي، فعاليات وتجارب حولك.</textarea>
-</div>
-<button class="btn violet" onclick="toast('تم الحفظ')" type="button">
-        حفظ
-       </button>
+<form class="panel form" id="contentForm" novalidate>
+<h2>البانر الرئيسي للصفحة الرئيسية</h2>
+<p class="muted">يظهر مباشرة في أعلى الصفحة الرئيسية. اترك الحقل فارغًا لاستعمال النص الأصلي. اكتب النصين العربي والإنجليزي.</p>
+<div class="field"><label for="ctTitleAr">العنوان (عربي)</label><input id="ctTitleAr" maxlength="80"/></div>
+<div class="field"><label for="ctAccentAr">الجزء المميّز من العنوان (عربي)</label><input id="ctAccentAr" maxlength="80"/></div>
+<div class="field"><label for="ctTitleEn">Title (English)</label><input id="ctTitleEn" maxlength="80" dir="ltr"/></div>
+<div class="field"><label for="ctAccentEn">Highlighted part (English)</label><input id="ctAccentEn" maxlength="80" dir="ltr"/></div>
+<div class="field"><label for="ctDescAr">الوصف (عربي)</label><textarea id="ctDescAr" rows="3" maxlength="300"></textarea></div>
+<div class="field"><label for="ctDescEn">Description (English)</label><textarea id="ctDescEn" rows="3" maxlength="300" dir="ltr"></textarea></div>
+<p class="muted" id="ctMsg" role="alert" aria-live="polite"></p>
+<div><button class="btn violet" type="submit" id="ctSave">حفظ</button> <a class="btn light" href="index.html" target="_blank" rel="noopener">معاينة الصفحة الرئيسية</a></div>
 </form>
 <div class="panel">
-<h2>
-        المميّز
-       </h2>
-<div class="tags">
-<span class="tag">
-         مسقط
-        </span>
-<span class="tag">
-         صلالة
-        </span>
-<span class="tag">
-         صحار
-        </span>
-<span class="tag">
-         نزوى
-        </span>
-</div>
+<h2>المحتوى المرتبط</h2>
+<p class="muted">المدن في الصفحة الرئيسية تأتي من صفحة المدن. العروض المميّزة تُحدَّد من صفحة العروض بزر «تمييز».</p>
+<p><a class="btn light" href="admin-cities.html">إدارة المدن</a> <a class="btn light" href="admin-offers.html">إدارة العروض</a></p>
 </div>
 </div>
 </main>
@@ -137,9 +115,9 @@
 </div>
 <script src="assets/js/app.js">
 </script>
-<script src="assets/js/mada-i18n.js">
+<script src="assets/js/theo-i18n.js">
 </script>
-<script src="assets/js/mada-chatbot.js">
+<script src="assets/js/theo-chatbot.js">
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="assets/js/supabase-config.js"></script>
@@ -147,5 +125,5 @@
 <script src="assets/js/data-service.js"></script>
 <script src="assets/js/theo-admin.js"></script>
 <script src="assets/js/ui-kit.js"></script>
-<script src="assets/js/mada-experience.js"></script><script src="assets/js/mada-mobile-ui.js"></script></body>
+<script src="assets/js/theo-experience.js"></script><script src="assets/js/theo-mobile-ui.js"></script></body>
 </html>
